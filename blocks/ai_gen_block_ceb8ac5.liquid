@@ -1,0 +1,1170 @@
+{% doc %}
+  @prompt
+    Create a Shopify section named "Modern Contact Section".
+    
+    🟩 Layout Structure:
+    
+    Two-column layout (split design):
+    
+    Left Side: Contact information + social links.
+    
+    Right Side: Contact form.
+    
+    Option in Theme Editor to adjust column width ratio (e.g., 40/60, 50/50, 60/40).
+    
+    Section height auto or full-screen (100vh toggle).
+    
+    🖼️ Left Column (Contact Info):
+    
+    Editable heading (e.g., “Let’s Get in Touch” or “Contact Us”).
+    
+    Editable subheading/paragraph (rich text for short intro).
+    
+    Contact Details:
+    
+    Phone number (clickable)
+    
+    Email (clickable mailto link)
+    
+    Address (optional, with Google Maps link)
+    
+    Social Media Icons: Editable icons + links for Facebook, Instagram, LinkedIn, YouTube, etc.
+    
+    Option to upload a background image or color for this column.
+    
+    Overlay color + opacity control to make text readable.
+    
+    Optional subtle animation (fade-in or slide-up).
+    
+    📝 Right Column (Contact Form):
+    
+    Fields:
+    
+    Name (required)
+    
+    Email (required)
+    
+    Phone number (optional)
+    
+    Subject (optional)
+    
+    Message (required, multiline)
+    
+    Submit button with customizable text (e.g., “Send Message”, “Contact Us”).
+    
+    Success + error messages editable in Theme Editor.
+    
+    Option to send submissions to a specific Shopify email or external form endpoint.
+    
+    🎨 Design Controls:
+    
+    Section background: image, gradient, or solid color.
+    
+    Adjustable padding, margins, and border radius for cards.
+    
+    Text, icon, and button colors customizable.
+    
+    Form fields have modern floating labels or clean outlined style.
+    
+    Responsive, clean, and premium — not basic.
+    
+    📱 Responsive Behavior:
+    
+    Desktop → 2 columns (side by side)
+    
+    Tablet → stacked with contact info above form
+    
+    Mobile → full-width stacked layout
+    
+    Goal:
+    
+    Create a stylish, professional contact section with editable text, images, links, and form.
+    
+    Feels premium — perfect for business or creative websites.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-contact-section-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    {% if block.settings.section_height == 'fullscreen' %}
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    {% else %}
+      padding: {{ block.settings.section_padding }}px 0;
+    {% endif %}
+    background-color: {{ block.settings.section_bg_color }};
+    {% if block.settings.section_bg_image %}
+      background-image: url('{{ block.settings.section_bg_image | image_url: width: 2000 }}');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    {% endif %}
+  }
+
+  .ai-contact-section-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: {{ block.settings.overlay_color }};
+    opacity: {{ block.settings.overlay_opacity }};
+    pointer-events: none;
+  }
+
+  .ai-contact-section-container-{{ ai_gen_id }} {
+    position: relative;
+    max-width: {{ block.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 {{ block.settings.container_padding }}px;
+    z-index: 1;
+  }
+
+  .ai-contact-section-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: {{ block.settings.column_ratio }};
+    gap: {{ block.settings.column_gap }}px;
+    align-items: stretch;
+  }
+
+  .ai-contact-info-{{ ai_gen_id }} {
+    position: relative;
+    padding: {{ block.settings.info_padding }}px;
+    background-color: {{ block.settings.info_bg_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    {% if block.settings.info_bg_image %}
+      background-image: url('{{ block.settings.info_bg_image | image_url: width: 1000 }}');
+      background-size: cover;
+      background-position: center;
+    {% endif %}
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ai-contact-info-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: {{ block.settings.info_overlay_color }};
+    opacity: {{ block.settings.info_overlay_opacity }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    pointer-events: none;
+  }
+
+  .ai-contact-info-content-{{ ai_gen_id }} {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ai-contact-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.info_text_color }};
+    margin: 0 0 {{ block.settings.heading_spacing }}px;
+    line-height: 1.2;
+  }
+
+  .ai-contact-subheading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subheading_size }}px;
+    color: {{ block.settings.info_text_color }};
+    margin: 0 0 {{ block.settings.details_spacing }}px;
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  .ai-contact-details-{{ ai_gen_id }} {
+    margin-bottom: {{ block.settings.social_spacing }}px;
+  }
+
+  .ai-contact-detail-item-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: {{ block.settings.info_text_color }};
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-contact-detail-item-{{ ai_gen_id }}:hover {
+    opacity: 0.7;
+  }
+
+  .ai-contact-detail-icon-{{ ai_gen_id }} {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: {{ block.settings.icon_bg_color }};
+    border-radius: 50%;
+    color: {{ block.settings.icon_color }};
+  }
+
+  .ai-contact-detail-icon-{{ ai_gen_id }} svg {
+    width: calc({{ block.settings.icon_size }}px * 0.5);
+    height: calc({{ block.settings.icon_size }}px * 0.5);
+  }
+
+  .ai-contact-detail-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.detail_text_size }}px;
+  }
+
+  .ai-contact-social-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ai-contact-social-link-{{ ai_gen_id }} {
+    width: {{ block.settings.social_icon_size }}px;
+    height: {{ block.settings.social_icon_size }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: {{ block.settings.social_bg_color }};
+    color: {{ block.settings.social_icon_color }};
+    border-radius: 50%;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .ai-contact-social-link-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.social_hover_bg_color }};
+    color: {{ block.settings.social_hover_icon_color }};
+    transform: translateY(-3px);
+  }
+
+  .ai-contact-social-link-{{ ai_gen_id }} svg {
+    width: calc({{ block.settings.social_icon_size }}px * 0.5);
+    height: calc({{ block.settings.social_icon_size }}px * 0.5);
+  }
+
+  .ai-contact-form-wrapper-{{ ai_gen_id }} {
+    padding: {{ block.settings.form_padding }}px;
+    background-color: {{ block.settings.form_bg_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+  }
+
+  .ai-contact-form-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ai-contact-form-group-{{ ai_gen_id }} {
+    position: relative;
+  }
+
+  .ai-contact-form-label-{{ ai_gen_id }} {
+    display: block;
+    font-size: 14px;
+    color: {{ block.settings.form_label_color }};
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .ai-contact-form-input-{{ ai_gen_id }},
+  .ai-contact-form-textarea-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: {{ block.settings.input_text_size }}px;
+    color: {{ block.settings.input_text_color }};
+    background-color: {{ block.settings.input_bg_color }};
+    border: 1px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    transition: all 0.3s ease;
+    font-family: inherit;
+  }
+
+  .ai-contact-form-input-{{ ai_gen_id }}:focus,
+  .ai-contact-form-textarea-{{ ai_gen_id }}:focus {
+    outline: none;
+    border-color: {{ block.settings.input_focus_border_color }};
+    box-shadow: 0 0 0 3px {{ block.settings.input_focus_border_color }}33;
+  }
+
+  .ai-contact-form-textarea-{{ ai_gen_id }} {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .ai-contact-form-submit-{{ ai_gen_id }} {
+    padding: 16px 32px;
+    font-size: {{ block.settings.button_text_size }}px;
+    font-weight: 600;
+    color: {{ block.settings.button_text_color }};
+    background-color: {{ block.settings.button_bg_color }};
+    border: 2px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-contact-form-submit-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_border_color }};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .ai-contact-form-message-{{ ai_gen_id }} {
+    padding: 12px 16px;
+    border-radius: {{ block.settings.input_border_radius }}px;
+    font-size: 14px;
+    margin-top: 16px;
+  }
+
+  .ai-contact-form-success-{{ ai_gen_id }} {
+    background-color: {{ block.settings.success_bg_color }};
+    color: {{ block.settings.success_text_color }};
+    border: 1px solid {{ block.settings.success_text_color }}33;
+  }
+
+  .ai-contact-form-error-{{ ai_gen_id }} {
+    background-color: {{ block.settings.error_bg_color }};
+    color: {{ block.settings.error_text_color }};
+    border: 1px solid {{ block.settings.error_text_color }}33;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-contact-section-grid-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    .ai-contact-heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.8);
+    }
+
+    .ai-contact-subheading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subheading_size }}px * 0.9);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-contact-info-{{ ai_gen_id }},
+    .ai-contact-form-wrapper-{{ ai_gen_id }} {
+      padding: 30px 20px;
+    }
+
+    .ai-contact-heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.7);
+    }
+  }
+
+  {% if block.settings.enable_animation %}
+    @keyframes ai-contact-fade-up-{{ ai_gen_id }} {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ai-contact-info-{{ ai_gen_id }},
+    .ai-contact-form-wrapper-{{ ai_gen_id }} {
+      animation: ai-contact-fade-up-{{ ai_gen_id }} 0.8s ease-out forwards;
+    }
+
+    .ai-contact-form-wrapper-{{ ai_gen_id }} {
+      animation-delay: 0.2s;
+      opacity: 0;
+    }
+
+    .ai-contact-info-{{ ai_gen_id }} {
+      opacity: 0;
+    }
+  {% endif %}
+{% endstyle %}
+
+<div class="ai-contact-section-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.section_bg_image or block.settings.overlay_opacity > 0 %}
+    <div class="ai-contact-section-overlay-{{ ai_gen_id }}"></div>
+  {% endif %}
+
+  <div class="ai-contact-section-container-{{ ai_gen_id }}">
+    <div class="ai-contact-section-grid-{{ ai_gen_id }}">
+      <div class="ai-contact-info-{{ ai_gen_id }}">
+        {% if block.settings.info_bg_image or block.settings.info_overlay_opacity > 0 %}
+          <div class="ai-contact-info-overlay-{{ ai_gen_id }}"></div>
+        {% endif %}
+
+        <div class="ai-contact-info-content-{{ ai_gen_id }}">
+          {% if block.settings.heading != blank %}
+            <h2 class="ai-contact-heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+          {% endif %}
+
+          {% if block.settings.subheading != blank %}
+            <div class="ai-contact-subheading-{{ ai_gen_id }}">{{ block.settings.subheading }}</div>
+          {% endif %}
+
+          <div class="ai-contact-details-{{ ai_gen_id }}">
+            {% if block.settings.phone != blank %}
+              <a href="tel:{{ block.settings.phone | replace: ' ', '' }}" class="ai-contact-detail-item-{{ ai_gen_id }}">
+                <div class="ai-contact-detail-icon-{{ ai_gen_id }}">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </div>
+                <span class="ai-contact-detail-text-{{ ai_gen_id }}">{{ block.settings.phone }}</span>
+              </a>
+            {% endif %}
+
+            {% if block.settings.email != blank %}
+              <a href="mailto:{{ block.settings.email }}" class="ai-contact-detail-item-{{ ai_gen_id }}">
+                <div class="ai-contact-detail-icon-{{ ai_gen_id }}">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </div>
+                <span class="ai-contact-detail-text-{{ ai_gen_id }}">{{ block.settings.email }}</span>
+              </a>
+            {% endif %}
+
+            {% if block.settings.address != blank %}
+              {% if block.settings.maps_link != blank %}
+                <a href="{{ block.settings.maps_link }}" target="_blank" rel="noopener" class="ai-contact-detail-item-{{ ai_gen_id }}">
+              {% else %}
+                <div class="ai-contact-detail-item-{{ ai_gen_id }}">
+              {% endif %}
+                <div class="ai-contact-detail-icon-{{ ai_gen_id }}">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <span class="ai-contact-detail-text-{{ ai_gen_id }}">{{ block.settings.address }}</span>
+              {% if block.settings.maps_link != blank %}
+                </a>
+              {% else %}
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+
+          {% if block.settings.facebook_link != blank or block.settings.instagram_link != blank or block.settings.linkedin_link != blank or block.settings.youtube_link != blank or block.settings.twitter_link != blank %}
+            <div class="ai-contact-social-{{ ai_gen_id }}">
+              {% if block.settings.facebook_link != blank %}
+                <a href="{{ block.settings.facebook_link }}" target="_blank" rel="noopener" class="ai-contact-social-link-{{ ai_gen_id }}" aria-label="Facebook">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                  </svg>
+                </a>
+              {% endif %}
+
+              {% if block.settings.instagram_link != blank %}
+                <a href="{{ block.settings.instagram_link }}" target="_blank" rel="noopener" class="ai-contact-social-link-{{ ai_gen_id }}" aria-label="Instagram">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </a>
+              {% endif %}
+
+              {% if block.settings.linkedin_link != blank %}
+                <a href="{{ block.settings.linkedin_link }}" target="_blank" rel="noopener" class="ai-contact-social-link-{{ ai_gen_id }}" aria-label="LinkedIn">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                  </svg>
+                </a>
+              {% endif %}
+
+              {% if block.settings.youtube_link != blank %}
+                <a href="{{ block.settings.youtube_link }}" target="_blank" rel="noopener" class="ai-contact-social-link-{{ ai_gen_id }}" aria-label="YouTube">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                  </svg>
+                </a>
+              {% endif %}
+
+              {% if block.settings.twitter_link != blank %}
+                <a href="{{ block.settings.twitter_link }}" target="_blank" rel="noopener" class="ai-contact-social-link-{{ ai_gen_id }}" aria-label="Twitter">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                  </svg>
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ai-contact-form-wrapper-{{ ai_gen_id }}">
+        {%- form 'contact' -%}
+          <div class="ai-contact-form-{{ ai_gen_id }}">
+            <div class="ai-contact-form-group-{{ ai_gen_id }}">
+              <label for="contact-name-{{ ai_gen_id }}" class="ai-contact-form-label-{{ ai_gen_id }}">
+                Name <span style="color: {{ block.settings.error_text_color }};">*</span>
+              </label>
+              <input
+                type="text"
+                id="contact-name-{{ ai_gen_id }}"
+                name="contact[name]"
+                class="ai-contact-form-input-{{ ai_gen_id }}"
+                value="{{ form.name }}"
+                required
+                aria-required="true"
+              >
+            </div>
+
+            <div class="ai-contact-form-group-{{ ai_gen_id }}">
+              <label for="contact-email-{{ ai_gen_id }}" class="ai-contact-form-label-{{ ai_gen_id }}">
+                Email <span style="color: {{ block.settings.error_text_color }};">*</span>
+              </label>
+              <input
+                type="email"
+                id="contact-email-{{ ai_gen_id }}"
+                name="contact[email]"
+                class="ai-contact-form-input-{{ ai_gen_id }}"
+                value="{{ form.email }}"
+                required
+                aria-required="true"
+                autocomplete="email"
+                {% if form.errors %}
+                  aria-invalid="true"
+                  aria-describedby="contact-form-error-{{ ai_gen_id }}"
+                {% endif %}
+              >
+            </div>
+
+            {% if block.settings.show_phone_field %}
+              <div class="ai-contact-form-group-{{ ai_gen_id }}">
+                <label for="contact-phone-{{ ai_gen_id }}" class="ai-contact-form-label-{{ ai_gen_id }}">
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  id="contact-phone-{{ ai_gen_id }}"
+                  name="contact[phone]"
+                  class="ai-contact-form-input-{{ ai_gen_id }}"
+                  value="{{ form.phone }}"
+                  autocomplete="tel"
+                >
+              </div>
+            {% endif %}
+
+            {% if block.settings.show_subject_field %}
+              <div class="ai-contact-form-group-{{ ai_gen_id }}">
+                <label for="contact-subject-{{ ai_gen_id }}" class="ai-contact-form-label-{{ ai_gen_id }}">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  id="contact-subject-{{ ai_gen_id }}"
+                  name="contact[subject]"
+                  class="ai-contact-form-input-{{ ai_gen_id }}"
+                  value="{{ form.subject }}"
+                >
+              </div>
+            {% endif %}
+
+            <div class="ai-contact-form-group-{{ ai_gen_id }}">
+              <label for="contact-message-{{ ai_gen_id }}" class="ai-contact-form-label-{{ ai_gen_id }}">
+                Message <span style="color: {{ block.settings.error_text_color }};">*</span>
+              </label>
+              <textarea
+                id="contact-message-{{ ai_gen_id }}"
+                name="contact[body]"
+                class="ai-contact-form-textarea-{{ ai_gen_id }}"
+                required
+                aria-required="true"
+              >{{ form.body }}</textarea>
+            </div>
+
+            <button type="submit" class="ai-contact-form-submit-{{ ai_gen_id }}">
+              {{ block.settings.button_text }}
+            </button>
+
+            {%- if form.posted_successfully? -%}
+              <div class="ai-contact-form-message-{{ ai_gen_id }} ai-contact-form-success-{{ ai_gen_id }}">
+                {{ block.settings.success_message }}
+              </div>
+            {%- endif -%}
+
+            {%- if form.errors -%}
+              <div id="contact-form-error-{{ ai_gen_id }}" class="ai-contact-form-message-{{ ai_gen_id }} ai-contact-form-error-{{ ai_gen_id }}">
+                {{ block.settings.error_message }}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Modern Contact Section",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section layout"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Section height",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "fullscreen",
+          "label": "Full screen"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 20,
+      "max": 120,
+      "step": 10,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1900,
+      "step": 100,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "container_padding",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Container padding",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "column_ratio",
+      "label": "Column ratio",
+      "options": [
+        {
+          "value": "40fr 60fr",
+          "label": "40 / 60"
+        },
+        {
+          "value": "1fr 1fr",
+          "label": "50 / 50"
+        },
+        {
+          "value": "60fr 40fr",
+          "label": "60 / 40"
+        }
+      ],
+      "default": "1fr 1fr"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "min": 20,
+      "max": 80,
+      "step": 10,
+      "unit": "px",
+      "label": "Column gap",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Card border radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Section background"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background color",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "image_picker",
+      "id": "section_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Overlay opacity",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Contact information"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Let's Get in Touch</p>"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 24,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Heading spacing",
+      "default": 20
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>"
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "min": 14,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Subheading size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "details_spacing",
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Details spacing",
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone number"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "address",
+      "label": "Address"
+    },
+    {
+      "type": "url",
+      "id": "maps_link",
+      "label": "Google Maps link"
+    },
+    {
+      "type": "range",
+      "id": "detail_text_size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Detail text size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Contact info style"
+    },
+    {
+      "type": "range",
+      "id": "info_padding",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding",
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "info_bg_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "image_picker",
+      "id": "info_bg_image",
+      "label": "Background image"
+    },
+    {
+      "type": "color",
+      "id": "info_overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "info_overlay_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Overlay opacity",
+      "default": 0.5
+    },
+    {
+      "type": "color",
+      "id": "info_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "icon_bg_color",
+      "label": "Icon background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Social media"
+    },
+    {
+      "type": "range",
+      "id": "social_spacing",
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Social spacing",
+      "default": 30
+    },
+    {
+      "type": "url",
+      "id": "facebook_link",
+      "label": "Facebook"
+    },
+    {
+      "type": "url",
+      "id": "instagram_link",
+      "label": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "linkedin_link",
+      "label": "LinkedIn"
+    },
+    {
+      "type": "url",
+      "id": "youtube_link",
+      "label": "YouTube"
+    },
+    {
+      "type": "url",
+      "id": "twitter_link",
+      "label": "Twitter"
+    },
+    {
+      "type": "range",
+      "id": "social_icon_size",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Social icon size",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "social_bg_color",
+      "label": "Social background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "social_icon_color",
+      "label": "Social icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "social_hover_bg_color",
+      "label": "Social hover background",
+      "default": "#4579ff"
+    },
+    {
+      "type": "color",
+      "id": "social_hover_icon_color",
+      "label": "Social hover icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Contact form"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone_field",
+      "label": "Show phone field",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subject_field",
+      "label": "Show subject field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Send Message"
+    },
+    {
+      "type": "richtext",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "<p>Thank you for contacting us! We'll get back to you soon.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "<p>Please check your information and try again.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Form style"
+    },
+    {
+      "type": "range",
+      "id": "form_padding",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding",
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "form_bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "form_label_color",
+      "label": "Label color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "input_text_size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Input text size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "input_bg_color",
+      "label": "Input background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Input text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Input border color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "input_focus_border_color",
+      "label": "Input focus border",
+      "default": "#4579ff"
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Input border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Button style"
+    },
+    {
+      "type": "range",
+      "id": "button_text_size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover background",
+      "default": "#4579ff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Hover border color",
+      "default": "#4579ff"
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "color",
+      "id": "success_bg_color",
+      "label": "Success background",
+      "default": "#f7fee7"
+    },
+    {
+      "type": "color",
+      "id": "success_text_color",
+      "label": "Success text color",
+      "default": "#4d7c0f"
+    },
+    {
+      "type": "color",
+      "id": "error_bg_color",
+      "label": "Error background",
+      "default": "#fff1f2"
+    },
+    {
+      "type": "color",
+      "id": "error_text_color",
+      "label": "Error text color",
+      "default": "#e11d48"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_animation",
+      "label": "Enable fade-in animation",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Modern Contact Section"
+    }
+  ]
+}
+{% endschema %}

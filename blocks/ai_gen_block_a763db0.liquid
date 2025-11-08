@@ -1,0 +1,516 @@
+{% doc %}
+  @prompt
+    
+    
+    
+    
+    
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-coming-soon-split-{{ ai_gen_id }} {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ai-coming-soon-split__left-{{ ai_gen_id }} {
+    width: {{ block.settings.left_column_width }}%;
+    background-color: {{ block.settings.left_bg_color }};
+    display: flex;
+    flex-direction: column;
+    padding: {{ block.settings.desktop_padding }}px;
+    position: relative;
+    z-index: 2;
+    animation: ai-fade-in-left-{{ ai_gen_id }} 1s ease-out;
+  }
+
+  .ai-coming-soon-split__right-{{ ai_gen_id }} {
+    width: {{ 100 | minus: block.settings.left_column_width }}%;
+    position: relative;
+    overflow: hidden;
+    animation: ai-fade-in-right-{{ ai_gen_id }} 1s ease-out;
+  }
+
+  .ai-coming-soon-split__small-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.small_heading_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .ai-coming-soon-split__center-content-{{ ai_gen_id }} {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-coming-soon-split__content-wrapper-{{ ai_gen_id }} {
+    max-width: 600px;
+    text-align: center;
+    width: 100%;
+  }
+
+  .ai-coming-soon-split__main-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.main_heading_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 20px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ai-coming-soon-split__description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 30px;
+    line-height: 1.6;
+  }
+
+  .ai-coming-soon-split__button-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: 15px 40px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.button_border_radius }}px;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid {{ block.settings.button_bg_color }};
+  }
+
+  .ai-coming-soon-split__button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_bg_color }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_bg_color }};
+    transform: translateY(-2px);
+  }
+
+  .ai-coming-soon-split__media-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-coming-soon-split__video-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-coming-soon-split__placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-coming-soon-split__placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 400px;
+    max-height: 400px;
+  }
+
+  @keyframes ai-fade-in-left-{{ ai_gen_id }} {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ai-fade-in-right-{{ ai_gen_id }} {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-coming-soon-split-{{ ai_gen_id }} {
+      flex-direction: column;
+    }
+
+    .ai-coming-soon-split__left-{{ ai_gen_id }} {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      z-index: 2;
+      background-color: transparent;
+      padding: {{ block.settings.mobile_padding }}px;
+    }
+
+    .ai-coming-soon-split__right-{{ ai_gen_id }} {
+      width: 100%;
+      height: 100vh;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .ai-coming-soon-split__right-{{ ai_gen_id }}::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: {{ block.settings.mobile_overlay_color }};
+      opacity: {{ block.settings.mobile_overlay_opacity | divided_by: 100.0 }};
+      z-index: 1;
+    }
+
+    .ai-coming-soon-split__small-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.small_heading_size | times: 0.8 }}px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .ai-coming-soon-split__center-content-{{ ai_gen_id }} {
+      position: relative;
+      z-index: 3;
+    }
+
+    .ai-coming-soon-split__main-heading-{{ ai_gen_id }} {
+      font-size: {{ block.settings.main_heading_size | times: 0.6 }}px;
+    }
+
+    .ai-coming-soon-split__description-{{ ai_gen_id }} {
+      font-size: {{ block.settings.description_size | times: 0.9 }}px;
+    }
+
+    .ai-coming-soon-split__button-{{ ai_gen_id }} {
+      font-size: {{ block.settings.button_font_size | times: 0.9 }}px;
+      padding: 12px 30px;
+    }
+  }
+  .ai-coming-soon-split__form-{{ ai_gen_id }} {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ai-coming-soon-split__input-{{ ai_gen_id }} {
+  padding: 12px 20px;
+  border: 2px solid {{ block.settings.button_bg_color }};
+  border-radius: {{ block.settings.button_border_radius }}px;
+  font-size: {{ block.settings.button_font_size }}px;
+  width: 60%;
+  max-width: 300px;
+  outline: none;
+}
+
+.ai-coming-soon-split__input-{{ ai_gen_id }}:focus {
+  border-color: {{ block.settings.button_hover_bg_color }};
+}
+
+.ai-coming-soon-split__form-{{ ai_gen_id }} .ai-coming-soon-split__button-{{ ai_gen_id }} {
+  cursor: pointer;
+}
+
+{% endstyle %}
+
+<div class="ai-coming-soon-split-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-coming-soon-split__left-{{ ai_gen_id }}">
+    {% if block.settings.small_heading != blank %}
+      <div class="ai-coming-soon-split__small-heading-{{ ai_gen_id }}">
+        {{ block.settings.small_heading }}
+      </div>
+    {% endif %}
+
+    <div class="ai-coming-soon-split__center-content-{{ ai_gen_id }}">
+      <div class="ai-coming-soon-split__content-wrapper-{{ ai_gen_id }}">
+        {% if block.settings.main_heading != blank %}
+          <h1 class="ai-coming-soon-split__main-heading-{{ ai_gen_id }}">
+            {{ block.settings.main_heading }}
+          </h1>
+        {% endif %}
+
+        {% if block.settings.description != blank %}
+          <div class="ai-coming-soon-split__description-{{ ai_gen_id }}">
+            {{ block.settings.description }}
+          </div>
+        {% endif %}
+        <form method="post" action="/contact#contact_form" id="contact_form" accept-charset="UTF-8" class="ai-coming-soon-split__form-{{ ai_gen_id }}">
+  <input type="hidden" name="form_type" value="customer">
+  <input type="email" name="contact[email]" placeholder="Enter your email" required class="ai-coming-soon-split__input-{{ ai_gen_id }}">
+  <button type="submit" class="ai-coming-soon-split__button-{{ ai_gen_id }}">GET EARLY ACCESS</button>
+</form>
+ 
+
+       
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-coming-soon-split__right-{{ ai_gen_id }}">
+    {% if block.settings.media_type == 'video' and block.settings.video_url != blank %}
+      <video
+        class="ai-coming-soon-split__video-{{ ai_gen_id }}"
+        autoplay
+        muted
+        loop
+        playsinline
+      >
+        <source src="{{ block.settings.video_url }}" type="video/mp4">
+      </video>
+    {% elsif block.settings.image %}
+      <img
+        src="{{ block.settings.image | image_url: width: 2000 }}"
+        alt="{{ block.settings.image.alt | escape }}"
+        class="ai-coming-soon-split__media-{{ ai_gen_id }}"
+        loading="lazy"
+        width="{{ block.settings.image.width }}"
+        height="{{ block.settings.image.height }}"
+      >
+    {% else %}
+      <div class="ai-coming-soon-split__placeholder-{{ ai_gen_id }}">
+        {{ 'hero-apparel-1' | placeholder_svg_tag }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Coming soon split banner",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "left_column_width",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "label": "Left column width",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Desktop padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "min": 15,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile padding",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "small_heading",
+      "label": "Small heading",
+      "default": "Coming Soon"
+    },
+    {
+      "type": "range",
+      "id": "small_heading_size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Small heading size",
+      "default": 14
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main heading",
+      "default": "Something Amazing is Coming"
+    },
+    {
+      "type": "range",
+      "id": "main_heading_size",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Main heading size",
+      "default": 48
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "We're working on something special. Stay tuned for updates!"
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Notify Me"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_bg_color",
+      "label": "Hover background color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Left column style"
+    },
+    {
+      "type": "color",
+      "id": "left_bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Right column media"
+    },
+    {
+      "type": "select",
+      "id": "media_type",
+      "label": "Media type",
+      "options": [
+        {
+          "value": "image",
+          "label": "Image"
+        },
+        {
+          "value": "video",
+          "label": "Video"
+        }
+      ],
+      "default": "image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Video URL"
+    },
+    {
+      "type": "header",
+      "content": "Mobile overlay"
+    },
+    {
+      "type": "color",
+      "id": "mobile_overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay opacity",
+      "default": 50
+    }
+  ],
+  "presets": [
+    {
+      "name": "Coming soon split banner"
+    }
+  ]
+}
+{% endschema %}

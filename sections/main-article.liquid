@@ -1,0 +1,491 @@
+{{ 'main-blog.css' | asset_url | stylesheet_tag: preload: true }}
+{{ 'main-blog.css' | asset_url | stylesheet_tag }}
+{% assign share_link = request.origin | append: article.url %}
+<div class="section-space color-scheme-{{ section.settings.color_scheme }} p-relative">
+  {% if article.image != blank or section.settings.overlay_title %}
+    <div class="main-article-banner p-relative">
+      {% if article.image != blank and section.settings.show_image %}
+        <div class="article-banner-img height-{{ section.settings.banner_height }}">
+          <div class="media-wrapper">
+            {%- liquid
+              assign height = article.image.width | divided_by: article.image.aspect_ratio | round
+              assign sizes = '100vw'
+              assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+            %}
+            {{
+              article.image
+              | image_url: width: 3840
+              | image_tag: loading: 'lazy', height: height, sizes: sizes, widths: widths
+            }}
+          </div>
+        </div>
+      {% endif %}
+      {%- capture overlayContent -%}
+        {% if section.settings.show_date or section.settings.show_author %}
+          <span >
+            {% if section.settings.show_author %}
+              {{ article.author }}
+            {% endif %}
+
+            {% if section.settings.show_date %}
+              {{ article.published_at | date: '%B %d, %Y' }}
+            {% endif %}
+
+            {%- if blog.comments_enabled? and section.settings.show_comments -%}
+              {{ 'blogs.article.comments' | t: count: article.comments_count }}
+            {% endif %}
+          </span>
+        {% endif %}
+           {% if section.settings.overlay_title %}
+          <h2 class="blog-title {{ section.settings.heading_size }}">{{ article.title }}</h2>
+        {%- endif -%}
+  {%- endcapture -%}
+      {% if overlayContent != blank %}
+        <div class="article-banner-content overlay-title">
+          <div class="container">
+            {{ overlayContent }}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+  <article class="article-content article-container relative">
+    <div class="rte text-size-medium">
+      {%- if section.settings.overlay_title == false -%}
+        <div class="article-banner-content">
+          <div class="container">
+            <h2 class="blog-title {{ section.settings.heading_size }}">{{ article.title }}</h2>
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div>
+        {{
+          article.content
+          | replace: '<table', '<div class="table-content"><table '
+          | replace: '</table>', '</table></div>'
+        }}
+      </div>
+      {% if section.settings.show_social %}
+        <div class="social-share-icon article-post-icons">
+          <div class="social-share-card">
+            <span>Share</span>
+            <ul class="list-style-none social-icons-list">
+              <li class="facebook">
+                <a
+                  class="social-icons-link"
+                  target="_blank"
+                  title="{{ 'general.social.links.facebook' | t }}"
+                  href="//www.facebook.com/sharer.php?u={{ shop.url | append: share_link | strip_html }}"
+                >
+                  <svg class="icon icon-xsmall" viewBox="0 0 9 14" fill="none">
+                    <path d="M2.35173 13.4173L2.33333 7.58398H0V5.25065H2.33333V3.79232C2.33333 1.62733 3.67401 0.583984 5.60531 0.583984C6.53048 0.583984 7.32556 0.652859 7.55726 0.683647V2.94618L6.21781 2.94679C5.1674 2.94679 4.96405 3.4459 4.96405 4.17831V5.25065H8.02083L6.85417 7.58398H4.96405V13.4173H2.35173Z" fill="currentcolor"></path>
+                  </svg>
+                </a>
+              </li>
+              <li class="twitter">
+                <a
+                  class="social-icons-link"
+                  target="_blank"
+                  title="{{ 'general.social.links.twitter' | t }}"
+                  href="//twitter.com/share?text={{ article.title | url_param_escape | strip_html }}&amp;url={{ shop.url | append: share_link | strip_html }}"
+                >
+                  <svg class="icon icon-xsmall" viewBox="0 0 15 14" fill="none">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M14.084 7C14.084 10.8659 10.9499 14 7.08398 14C3.21812 14 0.0839844 10.8659 0.0839844 7C0.0839844 3.13413 3.21812 0 7.08398 0C10.9499 0 14.084 3.13413 14.084 7ZM10.1514 3.73333H9.04305L7.21652 5.82073L5.63778 3.73333H3.35065L6.08345 7.3066L3.49345 10.2667H4.60225L6.60145 7.9828L8.34818 10.2667H10.5789L7.72985 6.50067L10.1514 3.73333ZM9.26798 9.60307H8.65385L4.64518 4.36193H5.30412L9.26798 9.60307Z" fill="currentcolor"></path>
+                  </svg>
+                </a>
+              </li>
+              <li class="pinterest">
+                <a
+                  class="social-icons-link"
+                  target="_blank"
+                  title="{{ 'general.social.links.pinterest' | t }}"
+                  href="//pinterest.com/pin/create/button/?url={{ shop.url | append: share_link | strip_html }}&amp;media={{ article.featured_image | image_url: width: 1024, height: 1024 }}&amp;description={{ article.title | url_param_escape | strip_html }}"
+                >
+                  <svg class="icon icon-xsmall" viewBox="0 0 12 14" fill="none">
+                    <path d="M6.32173 0H8.63951C8.63951 0 8.50729 2.97111 11.8517 3.18889V5.48333C11.8517 5.48333 10.0628 5.59222 8.63951 4.50333L8.66284 9.24778C8.66284 10.0972 8.41084 10.9276 7.93874 11.6338C7.46664 12.34 6.79565 12.8903 6.01069 13.215C5.22574 13.5398 4.36209 13.6243 3.52905 13.458C2.69602 13.2917 1.93103 12.8821 1.33091 12.2809C0.730788 11.6796 0.322503 10.9139 0.157723 10.0806C-0.00705696 9.24725 0.0790758 8.38376 0.405221 7.59939C0.731366 6.81502 1.28286 6.14504 1.98992 5.67422C2.69698 5.20339 3.52781 4.9529 4.37729 4.95444H4.97617V7.31111C4.58541 7.19002 4.16642 7.19527 3.77881 7.32609C3.3912 7.45692 3.05473 7.70667 2.81727 8.03979C2.57982 8.37292 2.45348 8.77245 2.45624 9.18153C2.459 9.59061 2.59071 9.98841 2.83263 10.3183C3.07455 10.6482 3.41436 10.8934 3.8037 11.019C4.19303 11.1446 4.61206 11.1442 5.00116 11.0178C5.39025 10.8915 5.72958 10.6456 5.97087 10.3153C6.21215 9.98491 6.3431 9.58686 6.34506 9.17778L6.32173 0Z" fill="currentcolor"></path>
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+      {%- if blog.comments_enabled? and section.settings.enable_comments -%}
+        <div class="article-post-comments">
+          {%- if article.comments_count > 0 -%}
+            {%- assign anchorId = '#Comments-' | append: article.id -%}
+
+            <h2 id="Comments-{{ article.id }}" tabindex="-1">
+              {{ 'blogs.article.comments' | t: count: article.comments_count }}
+            </h2>
+            {% paginate article.comments by 5 %}
+              <div class="article-template__comments">
+                {%- if comment.status == 'pending' and comment.content -%}
+                  <article id="{{ comment.id }}" class="article-comment-card">
+                    {{ comment.content }}
+                    <footer class="date">
+                      <span class="author">{{ comment.author }}</span>
+                    </footer>
+                  </article>
+                {%- endif -%}
+
+                {%- for comment in article.comments -%}
+                  <article id="{{ comment.id }}" class="article-comment-card">
+                    {{ comment.content }}
+                    <footer class="date">
+                      <span class="author">{{ comment.author }}</span
+                      ><span class="created-date">
+                        {{- comment.created_at | time_tag: format: 'date' -}}
+                      </span>
+                    </footer>
+                  </article>
+                {%- endfor -%}
+                {%- if paginate.pages > 1 -%}
+                  <div class="page-navigation text-align-center not-rte">
+                    {% render 'pagination', paginate: paginate, anchor: '' %}
+                  </div>
+                {% endif %}
+              </div>
+            {% endpaginate %}
+          {%- endif -%}
+          <div class="article-comments-form-card">
+            <div class="article-comments-header">
+              <h4 class="h4">{{ 'blogs.article.comment_form_title' | t }}</h4>
+              <p class="text-size-base">{{ 'blogs.article.comments_message' | t }}</p>
+            </div>
+            <div class="article-comments-body">
+              {% form 'new_comment', article %}
+                {%- liquid
+                  assign post_message = 'blogs.article.success'
+                  if blog.moderated? and comment.status == 'unapproved'
+                    assign post_message = 'blogs.article.success_moderated'
+                  endif
+                -%}
+                {%- if form.posted_successfully? -%}
+                  <div class="form-message success">
+                    <p class="success-message" tabindex="-1" role="status" style="margin-top:0">
+                      {{ post_message | t }}
+                    </p>
+                  </div>
+                {%- endif -%}
+                <div class="fieldset">
+                  <div class="form-flex-row">
+                    <div class="form-flex-item">
+                      <label for="articleCommentsName" class="hidden">{{ 'blogs.article.name' | t }}</label>
+                      <input
+                        type="text"
+                        id="articleCommentsName"
+                        name="comment[author]"
+                        autocomplete="name"
+                        class="form-control-input"
+                        value="{{ form.author }}"
+                        {% if form.errors contains 'author' %}
+                          aria-invalid="true"
+                          aria-describedby="CommentForm-author-error"
+                        {% endif %}
+                        placeholder="{{ 'blogs.article.name' | t }}"
+                        requiredclear
+                      >
+                      {%- if form.errors contains 'author' -%}
+                        <span class="form-message error">
+                          {{- 'blogs.article.name' | t }}
+                          {{ form.errors.messages.author -}}
+                        </span>
+                      {%- endif -%}
+                    </div>
+                    <div class="form-flex-item">
+                      <label for="articleCommentsEmail" class="hidden">{{ 'blogs.article.email' | t }}</label>
+                      <input
+                        type="email"
+                        id="articleCommentsEmail"
+                        name="comment[email]"
+                        autocomplete="email"
+                        class="form-control-input"
+                        value="{{ form.email }}"
+                        autocapitalize="off"
+                        aria-required="true"
+                        {% if form.errors contains 'email' %}
+                          aria-invalid="true"
+                          aria-describedby="CommentForm-email-error"
+                        {% endif %}
+                        placeholder="{{ 'blogs.article.email' | t }}"
+                        pattern="^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)*[a-zA-Z]{2,}))$"
+                        required
+                      >
+                      {%- if form.errors contains 'email' -%}
+                        <span class="form-message error">
+                          {{- 'blogs.article.email' | t }}
+                          {{ form.errors.messages.email }}.</span
+                        >
+                      {%- endif -%}
+                    </div>
+                  </div>
+                  <div class="form-flex-item">
+                    <label for="articleCommentsarea" class="hidden">{{ 'blogs.article.message' | t }}</label>
+                    <textarea
+                      id="articleCommentsarea"
+                      class="form-control-input"
+                      name="comment[body]"
+                      rows="6"
+                      aria-required="true"
+                      {% if form.errors contains 'body' %}
+                        aria-invalid="true"
+                        aria-describedby="CommentForm-body-error"
+                      {% endif %}
+                      placeholder="{{ 'blogs.article.message' | t }}"
+                      required
+                    >{{ form.body }}</textarea>
+                    {%- if form.errors contains 'body' -%}
+                      <span class="form-message  error">
+                        {{- 'blogs.article.message' | t }}
+                        {{ form.errors.messages.body }}.</span
+                      >
+                    {%- endif -%}
+                  </div>
+                  <div class="form-flex-item">
+                    {%- if blog.moderated? -%}
+                      <p class="post-article-comment-warning">{{ 'blogs.article.moderated' | t }}</p>
+                    {%- endif -%}
+                  </div>
+                  <div class="article-comments-submit">
+                    <button type="submit" class="button button-medium">
+                      <span class="button-text">{{ 'blogs.article.post' | t }}</span>
+                    </button>
+                  </div>
+                </div>
+              {% endform %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </article>
+</div>
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Article",
+    "articleBody": {{ article.content | strip_html | json }},
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": {{ shop.url | append: page.url | json }}
+    },
+    "headline": {{ article.title | json }},
+    {% if article.excerpt != blank %}
+      "description": {{ article.excerpt | strip_html | json }},
+    {% endif %}
+    {% if article.image %}
+      {% assign image_size = article.image.width | append: 'x' %}
+      "image": [
+        {{ article | img_url: image_size | prepend: "https:" | json }}
+      ],
+    {% endif %}
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "dateCreated": {{ article.created_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "author": {
+      "@type": "Person",
+      "name": {{ article.author | json }}
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": {{ shop.name | json }}
+    }
+  }
+</script>
+<style>
+  #shopify-section-{{ section.id }} {
+    --section-top-space:{{ section.settings.top_space_desktop }}px;
+    --section-bottom-space:{{ section.settings.bottom_space_desktop }}px;
+   --color-overlay-background:{{ section.settings.overlay_color.rgb  }};
+   --color-overlay-opacity:{{ section.settings.overlay_opacity }}%;
+
+  }
+
+  @media only screen and (max-width:767px) {
+    #shopify-section-{{ section.id }}.shopify-section{
+      --section-top-space:{{ section.settings.top_space_mobile }}px;
+      --section-bottom-space:{{ section.settings.bottom_space_mobile }}px;
+    }
+
+  }
+</style>
+{% schema %}
+{
+  "name": "t:sections.main_article.name",
+  "tag": "section",
+  "class": "section-article",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type":"header",
+      "content": "t:sections.main_article.settings.banner.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "default": true,
+      "label": "t:sections.main_article.settings.show_image.label"
+    },
+    {
+      "type": "select",
+      "id": "banner_height",
+      "label": "t:sections.main_article.settings.banner_height.label",
+      "default": "small",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:sections.main_article.settings.banner_height.options.small.label"
+        },
+        {
+          "value": "medium",
+        "label": "t:sections.main_article.settings.banner_height.options.medium.label"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.main_article.settings.banner_height.options.large.label"
+        }
+      ]
+    },
+    {
+       "type": "checkbox",
+      "id": "overlay_title",
+      "default": true,
+      "label": "t:sections.main_article.settings.overlay_title.label"
+    },
+     {
+      "type": "select",
+      "id": "heading_size",
+      "default": "h2",
+      "label": "t:global.heading_size.label",
+      "options": [
+        {
+          "value": "h1",
+          "label": "t:global.heading_size.options.h1.label"
+        },
+        {
+          "value": "h2",
+          "label": "t:global.heading_size.options.h2.label"
+        },
+        {
+          "value": "h3",
+            "label": "t:global.heading_size.options.h3.label"
+        },
+        {
+          "value": "h4",
+         "label": "t:global.heading_size.options.h4.label"
+        },
+        {
+          "value": "h5",
+           "label": "t:global.heading_size.options.h5.label"
+        },
+       {
+          "value": "h6",
+          "label": "t:global.heading_size.options.h6.label"
+        }
+      ]
+    },
+
+    {
+      "type":"header",
+      "content": "t:global.general_labels.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+     "label": "t:sections.main_article.settings.show_author.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "default": true,
+    "label": "t:sections.main_article.settings.show_date.label",
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "default": true,
+     "label": "t:sections.main_article.settings.show_tags.label",
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_comments",
+      "default": true,
+      "label": "t:sections.main_article.settings.enable_comments.label",
+    },
+    {
+      "type": "checkbox",
+      "id": "show_comments",
+      "default": true,
+      "label": "t:sections.main_article.settings.show_comments.label",
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "default": true,
+      "label": "t:sections.main_article.settings.show_social.label",
+    },
+  {
+    "type": "header",
+     "content": "t:global.general_labels.color"
+  },
+  {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "default": "primary",
+       "label": "t:global.color_scheme.label"
+    },
+    {
+        "type": "color",
+        "id": "overlay_color",
+        "label": "t:global.general_labels.overlay",
+        "default": "#000000"
+      },
+      {
+        "type": "range",
+        "id": "overlay_opacity",
+        "label": "t:global.general_labels.overlay_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 0
+      },
+    {
+      "type": "header",
+       "content": "t:global.section_spacing.label"
+    },
+     {
+      "type": "number",
+      "id": "top_space_desktop",
+      "label": "t:global.section_spacing.top_space_desktop.label",
+      "default": 80,
+
+    },
+    {
+      "type": "number",
+      "id": "bottom_space_desktop",
+       "label": "t:global.section_spacing.bottom_space_desktop.label",
+      "default": 80
+
+    },
+    {
+      "type": "number",
+      "id": "top_space_mobile",
+      "label": "t:global.section_spacing.top_space_mobile.label",
+      "default": 40
+    },
+    {
+      "type": "number",
+      "id": "bottom_space_mobile",
+      "label": "t:global.section_spacing.bottom_space_mobile.label",
+      "default": 40
+    }
+  ]
+
+
+}
+{% endschema %}

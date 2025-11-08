@@ -1,0 +1,279 @@
+{{ 'richtext.css' | asset_url | stylesheet_tag: preload: true }}
+{{ 'richtext.css' | asset_url | stylesheet_tag }}
+<div class="section-space color-scheme-{{ section.settings.color_scheme }}">
+  <div class="container">
+    <div class="grid-wrapper-flex">
+      <div class="grid-item-md-12">
+        <div class="rich-text heading-center{% if section.settings.show_in_columns %} heading-left{% else %} text-align-{{ section.settings.content_alignment }}{% endif %}{% if section.settings.enable_card_view %} card-enabled{% endif %}">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              {% when 'heading' %}
+                {% if block.settings.heading != blank %}
+                  <div class="rich-text-heading" {{ block.shopify_attributes }}>
+                    <h2 class="rich-text-title {{ block.settings.heading_size }}">{{ block.settings.heading }}</h2>
+                  </div>
+                {% endif %}
+              {% when 'description' %}
+                {% if block.settings.text != blank %}
+                  <div
+                    class="rich-text-paragraph {{ block.settings.description_size }} rte"
+                    {{ block.shopify_attributes }}
+                  >
+                    {{ block.settings.text | replace: '<p></p>', '<br>' }}
+                  </div>
+                {% endif %}
+              {% when 'button' %}
+                {% if block.settings.button_link != blank and block.settings.button_text != blank %}
+                  <div class="rich-text-button-wrapper">
+                    <a
+                      href="{{ block.settings.button_link }}"
+                      class="rich-text-button button button-{{ block.settings.btn_size }}"
+                    >
+                      <span class="button-text">{{ block.settings.button_text }}</span>
+                    </a>
+                  </div>
+                {% endif %}
+            {% endcase %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  #shopify-section-{{ section.id }}{
+    --section-top-space:{{ section.settings.top_space_desktop }}px;
+    --section-bottom-space:{{ section.settings.bottom_space_desktop }}px;
+  }
+
+  @media only screen and (max-width:767px){
+    #shopify-section-{{ section.id }}{
+      --section-top-space:{{ section.settings.top_space_mobile }}px;
+      --section-bottom-space:{{ section.settings.bottom_space_mobile }}px;
+    }
+  }
+</style>
+{% schema %}
+ {
+  "name": "t:sections.rich-text.name",
+  "tag": "section",
+  "class": "section section-rich-text",
+  "disabled_on":{
+    "groups":["header","footer"]
+  },
+  "settings":[
+     {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "default": "primary",
+         "label": "t:global.color_scheme.label"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:global.general_labels.alignment",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:global.general_labels.left"
+        },
+        {
+          "value": "center",
+          "label": "t:global.general_labels.center"
+        },
+        {
+          "value": "right",
+          "label": "t:global.general_labels.right"
+        }
+      ]
+    },
+    {
+        "type": "checkbox",
+        "id": "enable_card_view",
+        "default":false,
+        "label": "t:sections.rich-text.settings.enable_card_view.label"
+    },
+    {
+        "type": "checkbox",
+        "id": "show_in_columns",
+        "default":false,
+        "label": "t:sections.rich-text.settings.show_in_columns.label"
+    },
+   {
+      "type": "header",
+       "content": "t:global.section_spacing.label"
+    },
+     {
+      "type": "number",
+      "id": "top_space_desktop",
+      "label": "t:global.section_spacing.top_space_desktop.label",
+      "default": 80,
+
+    },
+    {
+      "type": "number",
+      "id": "bottom_space_desktop",
+       "label": "t:global.section_spacing.bottom_space_desktop.label",
+      "default": 80
+
+    },
+    {
+      "type": "number",
+      "id": "top_space_mobile",
+      "label": "t:global.section_spacing.top_space_mobile.label",
+      "default": 40
+    },
+    {
+      "type": "number",
+      "id": "bottom_space_mobile",
+      "label": "t:global.section_spacing.bottom_space_mobile.label",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "t:sections.rich-text.blocks.heading.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label":"t:global.general_labels.heading",
+          "default": "Talk about your brand"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+         "label": "t:global.heading_size.label",
+          "default": "h2",
+          "options": [
+             {
+              "value": "h1",
+              "label": "t:global.heading_size.options.h1.label"
+            },
+            {
+              "value": "h2",
+              "label": "t:global.heading_size.options.h2.label"
+            },
+            {
+              "value": "h3",
+                "label": "t:global.heading_size.options.h3.label"
+            },
+            {
+              "value": "h4",
+             "label": "t:global.heading_size.options.h4.label"
+            },
+            {
+              "value": "h5",
+               "label": "t:global.heading_size.options.h5.label"
+            },
+           {
+              "value": "h6",
+              "label": "t:global.heading_size.options.h6.label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "t:sections.rich-text.blocks.description.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:global.general_labels.description",
+          "default": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
+        },
+
+      {
+        "type": "select",
+        "id": "description_size",
+        "default": "text-size-medium",
+        "label":"t:global.description_size.label",
+        "options": [
+           {
+            "value": "text-size-xlarge",
+            "label": "t:global.description_size.options.xlarge.label"
+          },
+          {
+            "value": "text-size-large",
+            "label": "t:global.description_size.options.large.label"
+          },
+          {
+            "value": "text-size-medium",
+             "label": "t:global.description_size.options.medium.label"
+          },
+          {
+            "value": "text-size-base",
+           "label": "t:global.description_size.options.base.label"
+          },
+          {
+            "value": "text-size-small",
+            "label": "t:global.description_size.options.small.label"
+          }
+        ]
+      },
+
+      ]
+    },
+    {
+      "type": "button",
+      "name": "t:sections.rich-text.blocks.button.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_text",
+          "label":"t:global.general_labels.text",
+          "default": "Button"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label":"t:global.general_labels.link"
+        },
+        {
+          "type": "select",
+          "id": "btn_size",
+          "label": "t:global.btn_size.label",
+          "default": "small",
+          "options": [
+             {
+              "value": "xsmall",
+              "label": "t:global.btn_size.options.xsmall.label"
+            },
+            {
+              "value": "small",
+              "label": "t:global.btn_size.options.small.label"
+            },
+            {
+              "value": "medium",
+              "label": "t:global.btn_size.options.medium.label"
+            },
+            {
+              "value": "large",
+              "label": "t:global.btn_size.options.large.label"
+            }
+          ]
+        },
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.rich-text.name",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "description"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

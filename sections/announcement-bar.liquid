@@ -1,0 +1,259 @@
+{{ 'announcement.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign contactInfoStatus = false
+  if section.settings.show_contact_info and section.settings.contact_text != blank
+    assign contactInfoStatus = true
+  endif
+%}
+
+{% if section.blocks.size > 0 %}
+  {% if section.settings.home_page_only == false or template.name == 'index' %}
+    <div class="announcementbar-wrapper">
+      <div class="container">
+        <div class="topbar-wrapper">
+          <div class="social-icons-box">
+            {% render 'social-media-icons' %}
+            {% if contactInfoStatus %}
+              <div class="contact-number">
+                <div class="call-number">
+                  {{- section.settings.contact_text -}}
+                </div>
+              </div>
+            {% endif %}
+          </div>
+          <announcementbar-box class="announcementbar p-relative">
+            <slider-main-component
+              class="announcementbar-slider swiper-container"
+              {% if section.blocks.size > 1 %}
+                data-settings='{"slidesPerView": {{ section.settings.no_of_slides }}, "loop": true, "centeredSlides": true, "disableOnInteraction": false, "autoplay": {% if section.settings.auto_rotate == true %}{"delay": {{ section.settings.change_slides_speed | times: 1000 }}}{% else %}false{% endif %},"navigation": {"nextEl": ".swiper-button-next-{{ section.id }}","prevEl": ".swiper-button-prev-{{ section.id }}"},"breakpoints":{"320":{"slidesPerView":1,"spaceBetween":30},"480":{"slidesPerView":1,"spaceBetween":30},"640":{"slidesPerView":{{ section.settings.no_of_slides }},"spaceBetween":30}}}'
+              {% endif %}
+            >
+              <div class="swiper-wrapper" id="swiper-wrapper-{{ section.id }}">
+                {% for block in section.blocks %}
+                  <div class="swiper-slide" {{ block.shopify_attributes }}>
+                    <div class="announcementbar-item">
+                      <div class="announcementbar-content">
+                        <p class="announcementbar-text">{{ block.settings.announcement_text }}</p>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              {% if section.blocks.size > 1 %}
+                <div
+                  class="swiper-button swiper-button-prev swiper-button-prev-{{ section.id }}"
+                ></div>
+                <div
+                  class="swiper-button swiper-button-next swiper-button-next-{{ section.id }}"
+                ></div>
+              {% endif %}
+            </slider-main-component>
+          </announcementbar-box>
+          {% if section.settings.contact_email != blank
+            or section.settings.enable_currency_selector == true
+            or section.settings.enable_language_selector == true
+          %}
+            <div class="localization-main-wrapper text-align-right">
+              {% if section.settings.contact_email != blank %}
+                <div class="email-wrapper">
+                  <div class="email-text">
+                    {{- section.settings.contact_email -}}
+                  </div>
+                </div>
+              {% endif %}
+              {% render 'localization-form', section: section, position: 'header-desktop' %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+<style>
+  #shopify-section-{{ section.id }}{
+    --color-background-foreground: {{ section.settings.background.rgba }};
+    --color-text: {{ section.settings.fontcolor.rgba }};
+    --link-color:{{ section.settings.link_color.rgba }};
+    --link-hover-color: {{ section.settings.link_hover_color.rgba }};
+    --swiper-navigation-color:{{ section.settings.fontcolor.rgba }};
+    --swiper-theme-color: {{ section.settings.fontcolor.rgba }};
+  }
+    {%- if section.settings.bg_style == 'gradient' and section.settings.background_gradient != blank -%}
+  #shopify-section-{{ section.id }} .announcementbar-wrapper{
+    background: {{ section.settings.background_gradient }};
+  }
+  {%- endif -%}
+  {% if section.blocks.size == 0 %}
+    #shopify-section-{{ section.id }}{
+      display:none;
+    }
+  {% endif %}
+</style>
+{% schema %}
+{
+
+"name": "t:sections.announcement_bar.name",
+"class": "announcement-bar announcement-section",
+"max_blocks": 3,
+"disabled_on": {
+  "groups": ["footer"]
+},
+"settings": [
+  {
+    "type": "checkbox",
+    "id": "home_page_only",
+    "label": "t:sections.announcement_bar.settings.home_page.label",
+    "default": true
+  },
+  {
+    "type": "checkbox",
+    "id": "auto_rotate",
+    "label": "t:sections.announcement_bar.settings.auto_rotate.label",
+    "default": false
+  },
+  {
+    "type": "range",
+    "id": "change_slides_speed",
+    "min": 3,
+    "max": 9,
+    "step": 2,
+    "unit": "s",
+    "label": "t:sections.announcement_bar.settings.change_slides_speed.label",
+    "default": 5
+  },
+  {
+    "type": "range",
+    "id": "no_of_slides",
+    "min": 1,
+    "max": 3,
+    "step": 1,
+    "unit": "s",
+    "label": "t:sections.announcement_bar.settings.no_of_slides.label",
+    "default": 1
+  },
+  {
+    "type": "header",
+    "content": "t:sections.announcement_bar.settings.contact_info.header.label"
+  },
+  {
+    "type": "checkbox",
+    "id": "show_contact_info",
+    "default": true,
+    "label": "t:sections.announcement_bar.settings.contact_info.show_contact_info.label",
+    "info": "t:sections.announcement_bar.settings.contact_info.show_contact_info.info"
+  },
+  {
+    "type": "inline_richtext",
+    "id": "contact_text",
+    "default": "Need help",
+    "label": "t:sections.announcement_bar.settings.contact_info.contact_text.label"
+  },
+  {
+    "type": "inline_richtext",
+    "id": "contact_email",
+    "default": "Email",
+    "label": "t:sections.announcement_bar.settings.contact_info.contact_email.label"
+  },
+  {
+    "type": "header",
+    "content": "t:global.language_selector.header.label"
+  },
+  {
+    "type": "paragraph",
+    "content": "t:global.language_selector.paragraph.label"
+  },
+  {
+    "type": "checkbox",
+    "id": "enable_language_selector",
+    "default": true,
+    "label": "t:global.language_selector.show_language_selector.label"
+  },
+  {
+    "type": "header",
+    "content": "t:global.currency_selector.header.label"
+  },
+  {
+    "type": "paragraph",
+    "content": "t:global.currency_selector.paragraph.label"
+  },
+  {
+    "type": "checkbox",
+    "id": "enable_currency_selector",
+    "default": true,
+    "label": "t:global.currency_selector.show_language_selector.label"
+  },
+  {
+    "type": "header",
+    "content": "t:global.general_labels.colors"
+  },
+  {
+    "type": "header",
+    "content": "t:sections.announcement_bar.settings.left_side.header.label"
+  },
+  {
+    "type": "select",
+    "id": "bg_style",
+    "label": "t:sections.announcement_bar.settings.left_side.background_style.label",
+    "default": "solid",
+    "options": [
+      {
+        "label": "t:sections.announcement_bar.settings.left_side.background_style.options__1.label",
+        "value": "solid"
+      },
+      {
+        "label": "t:sections.announcement_bar.settings.left_side.background_style.options__2.label",
+        "value": "gradient"
+      }
+    ]
+  },
+  {
+    "type": "color",
+    "id": "background",
+    "label": "t:sections.announcement_bar.settings.left_side.background.label",
+    "default": "#E7E7E7"
+  },
+  {
+    "type": "color_background",
+    "id": "background_gradient",
+    "label": "t:sections.announcement_bar.settings.left_side.background_gradient.label",
+    "default": "linear-gradient(left bottom, rgba(255, 255, 255, 1), rgba(0, 0, 0, 1) 100%)"
+  },
+  {
+    "type": "color",
+    "id": "fontcolor",
+    "default": "#000000",
+    "label": "t:sections.announcement_bar.settings.left_side.font_color.label"
+  },
+  {
+    "type": "paragraph",
+    "content": "t:global.general_labels.link"
+  },
+  {
+    "type": "color",
+    "id": "link_color",
+    "default": "#ffffff",
+    "label": "t:global.general_labels.text"
+  },
+  {
+    "type": "color",
+    "id": "link_hover_color",
+    "default": "#A3A3A3",
+    "label": "t:global.general_labels.hover"
+  }
+],
+"blocks": [
+  {
+    "type": "announcement",
+    "name": "t:sections.announcement_bar.blocks.announcement.name",
+    "settings": [
+      {
+        "type": "inline_richtext",
+        "id": "announcement_text",
+        "label": "t:sections.announcement_bar.blocks.announcement.settings.text.label",
+        "default": "Announcement text"
+      }
+    ]
+  }
+]
+}
+{% endschema %}

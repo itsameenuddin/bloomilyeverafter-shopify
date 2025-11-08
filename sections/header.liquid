@@ -1,0 +1,548 @@
+{{ 'header.css' | asset_url | stylesheet_tag }}
+{% liquid
+  assign enlargedLogo = false
+  if section.settings.enlarged_logo and request.page_type == 'index' and section.settings.logo_position == 'center'
+    if section.settings.transparent_header and section.settings.transparent_logo != blank
+      assign enlargedLogo = true
+    elsif section.settings.logo != blank   
+    assign enlargedLogo = true
+    else 
+      assign enlargedLogo = true
+    endif
+  endif
+%}
+<style>
+  .drawer-body product-recommendations.product-recommendations {
+    min-height:100px;
+  }
+    {% if enlargedLogo %}
+    .header-wrapper .enlarged-logo-wrapper {
+      position: relative;
+      width: {{ section.settings.desktop_logo_width }}px;
+      {% if section.settings.transparent_header and section.settings.transparent_logo != blank %}
+        height: {{section.settings.desktop_logo_width | divided_by: section.settings.transparent_logo.aspect_ratio | round }}px;
+      {% else %}
+        height: {{section.settings.desktop_logo_width | divided_by: section.settings.logo.aspect_ratio | round }}px;
+      {% endif %}
+  }
+  .header-wrapper.header-fill .enlarged-logo-wrapper {
+      height: {{section.settings.desktop_logo_width | divided_by: section.settings.logo.aspect_ratio | round }}px;
+  }
+  .enlarged-logo-wrapper.dummy-logo{
+    height:32px;
+  }
+    {% endif %}
+    @media (max-width: 767px) {
+      {% if enlargedLogo %}
+     .header-wrapper.header-fill .enlarged-logo-wrapper, .header-wrapper .enlarged-logo-wrapper {
+        width: {{ section.settings.mobile_logo_width }}px;
+        {% if section.settings.transparent_header and section.settings.transparent_logo != blank %}
+          height: {{section.settings.mobile_logo_width | divided_by: section.settings.transparent_logo.aspect_ratio | round }}px;
+        {% else %}
+          height: {{section.settings.mobile_logo_width | divided_by: section.settings.logo.aspect_ratio | round }}px;
+        {% endif %}
+    }
+  {% else %}
+    .header-wrapper .logo-image-wrapper {
+      max-width: {{ section.settings.mobile_logo_width }}px;
+    }
+      {% endif %}
+    }
+</style>
+<main-header
+  class="header-wrapper {% if section.settings.sticky_header %} is-sticky{% if section.settings.header_header_on_scroll %} hide-on-scroll{% endif %}{% endif %}{% if section.settings.transparent_header and request.page_type == 'index' %} transparency-header{% else %} header-fill{% endif %}"
+>
+  {% liquid
+    assign headerStyleClass = 'logo-left'
+    if section.settings.logo_position == 'left' and section.settings.menu_position == 'left'
+      assign headerStyleClass = 'logo-with-menu-left'
+    elsif section.settings.logo_position == 'left' and section.settings.menu_position == 'center'
+      assign headerStyleClass = 'logo-with-menu-center'
+    elsif section.settings.logo_position == 'center' and section.settings.menu_position == 'center'
+      assign headerStyleClass = 'logo-center-below-menu'
+    elsif section.settings.logo_position == 'center' and section.settings.menu_position == 'left'
+      assign headerStyleClass = 'logo-center-menu-left'
+    endif
+  %}
+  <div class="container">
+    <div class="site-navbar {{ headerStyleClass }}">
+      <header-drawer class="header-drawer-btn">
+        <button class="header-menu-btn" aria-label="hamburger menu">
+          <span></span>
+          <span></span>
+        </button>
+      </header-drawer>
+      {% capture logoContent %}
+      <div class="site-header-item site-header-logo{% if enlargedLogo %} enlarged-logo{% endif %}">
+        {% capture logo %}
+        <a
+          class="logo-image-wrapper{% if section.settings.transparent_header and request.page_type == 'index' and section.settings.transparent_logo != blank %} main-header-logo{% endif %}"
+          href="{{ routes.root_url }}"
+          aria-label="{{ shop.name }}" data-header-logo
+        >
+          {%- if section.settings.logo != blank -%}
+            {%- assign image_2x_size = section.settings.desktop_logo_width | times: 2 | at_most: 2560 -%}
+            <img
+              class="logo-img"
+              srcset="{{ section.settings.logo | image_url: width: section.settings.desktop_logo_width }} 1x, {{ section.settings.logo | image_url: width: image_2x_size }} 2x"
+              src="{{ section.settings.logo | image_url: width: section.settings.desktop_logo_width }}"
+              loading="lazy"
+              width="{{ section.settings.desktop_logo_width }}"
+              height="{{ section.settings.desktop_logo_width | divided_by : section.settings.logo.aspect_ratio | round }}"
+              alt="{{ section.settings.logo.alt | default: shop.name | escape }}"
+            >
+          {% else %}
+            {% if enlargedLogo %}
+               <img 
+                 class="logo-img" 
+                 src="{{ 'header-logo.svg' | asset_url }}" 
+                 loading="lazy" 
+                 width="250" 
+                 height="32" 
+                 alt="Luxury Desert"
+            >       
+            {% else %}
+              <span class="logo-text h6">{{ shop.name }}</span>
+            {% endif %}            
+          {% endif %}
+        </a>
+        {% if section.settings.transparent_header
+          and request.page_type == 'index'
+          and section.settings.transparent_logo != blank
+        %}
+          <a
+            class="logo-image-wrapper transparent-header-logo"
+            href="{{ routes.root_url }}"
+            aria-label="{{ shop.name }}"
+          >
+            {%- assign image_2x_size = section.settings.desktop_logo_width | times: 2 | at_most: 2560 -%}
+            <img
+              class="logo-img"
+              srcset="{{ section.settings.transparent_logo | image_url: width: section.settings.desktop_logo_width }} 1x, {{ section.settings.transparent_logo | image_url: width: image_2x_size }} 2x"
+              src="{{ section.settings.transparent_logo | image_url: width: section.settings.desktop_logo_width }}"
+              loading="lazy"
+              width="{{ section.settings.desktop_logo_width }}"
+              height="{{ section.settings.desktop_logo_width | divided_by : section.settings.logo.aspect_ratio | round }}"
+              alt="{{ section.settings.transparent_logo.alt | default: shop.name | escape }}"
+            >
+          </a>
+        {% endif %}
+      {% endcapture %}
+        {% if enlargedLogo %}
+          <div class="enlarged-logo-wrapper {% if section.settings.logo == blank %}dummy-logo{% endif %}">
+            {{ logo }}
+          </div>
+        {% else %}
+          {{ logo }}
+        {% endif %}
+      </div>
+    {% endcapture %}
+      {% liquid
+      if section.settings.logo_position == 'center' and section.settings.menu_position == 'center'
+        echo logoContent
+        render 'header-utility', section: section
+        render 'header-navigation', section: section
+      elsif section.settings.logo_position == 'center' and section.settings.menu_position == 'left'
+        render 'header-navigation', section: section
+        echo logoContent
+        render 'header-utility', section: section
+      else
+        echo logoContent
+        render 'header-navigation', section: section
+        render 'header-utility', section: section
+      endif
+      %}
+    </div>
+  </div>
+</main-header>
+
+{% liquid
+  render 'mobile-nav', section: section
+  unless request.page_type == 'search'
+    render 'search-drawer', section: section
+  endunless
+%}
+
+<script type="text/javascript" src="{{ 'header.js' | asset_url }}" defer="defer"></script>
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "tag":"header",
+  "class": "section-main-header",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "default": false,
+      "label": "t:sections.header.settings.sticky_header.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "header_header_on_scroll",
+      "default": false,
+       "label": "t:sections.header.settings.header_header_on_scroll.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_header",
+      "default": false,
+     "label": "t:sections.header.settings.transparent_header.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enlarged_logo",
+      "default": false,
+     "label": "t:sections.header.settings.enlarged_logo.label",
+      "info": "t:sections.header.settings.enlarged_logo.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.logo_header.content"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sections.header.settings.logo.label"
+    },
+    {
+      "type": "image_picker",
+      "id": "transparent_logo",
+      "label": "t:sections.header.settings.transparent_logo.label"
+    },
+    {
+      "type": "range",
+      "id": "desktop_logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 10,
+      "default": 100,
+      "unit": "px",
+       "label": "t:sections.header.settings.desktop_logo_width.label"
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "min": 50,
+      "max": 150,
+      "step": 10,
+      "default": 80,
+      "unit": "px",
+      "label": "t:sections.header.settings.mobile_logo_width.label"
+    },
+    {
+      "type": "select",
+      "id": "logo_position",
+       "label": "t:sections.header.settings.logo_position.label",
+      "default": "left",
+      "options": [
+        {
+          "label": "t:sections.header.settings.logo_position.options.left.label",
+          "value": "left"
+        },
+        {
+          "label": "t:sections.header.settings.logo_position.options.center.label",
+          "value": "center"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.navigation.content"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+       "label": "t:sections.header.settings.menu.label"
+    },
+    {
+      "type": "select",
+      "id": "menu_position",
+      "label": "t:sections.header.settings.menu_position.label",
+      "default": "center",
+      "options": [
+        {
+          "label": "t:sections.header.settings.menu_position.options.left.label",
+          "value": "left"
+        },
+        {
+          "label": "t:sections.header.settings.menu_position.options.center.label",
+          "value": "center"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.icons.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_search",
+      "default": false,
+      "label": "t:sections.header.settings.hide_search.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_account_icon",
+      "default": false,
+    "label": "t:sections.header.settings.hide_account_icon.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_cart_icon",
+      "default": false,
+      "label": "t:sections.header.settings.hide_cart_icon.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.mobile_drawer.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "social_media_icons",
+      "default": false,
+       "label": "t:sections.header.settings.social_media_icons.label"
+    },
+    {
+      "type": "text",
+      "id": "email_address",
+      "label": "t:sections.header.settings.email_address.label"
+    },
+    {
+      "type": "text",
+      "id": "phone_number",
+     "label": "t:sections.header.settings.phone_number.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "t:global.language_selector.show_language_selector.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_currency_selector",
+      "default": true,
+      "label": "t:global.currency_selector.show_language_selector.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.search_drawer.content"
+    },
+    {
+      "type": "select",
+      "id": "search_drawer_position",
+      "label": "t:global.position.label",
+      "default": "right",
+      "options": [
+        {
+          "label": "t:global.position.options.left.label",
+          "value": "left"
+        },
+        {
+          "label": "t:global.position.options.right.label",
+          "value": "right"
+        },
+        {
+         "label": "t:global.position.options.top.label",
+          "value": "top"
+        },
+        {
+         "label": "t:global.position.options.bottom.label",
+          "value": "bottom"
+        }
+      ]
+    },
+    {
+      "type": "textarea",
+      "id": "search_suggestion",
+       "label": "t:sections.header.settings.search_suggestion.label"
+    },
+    {
+      "type": "product_list",
+      "id": "search_products",
+       "label": "t:sections.header.settings.search_products.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "grid",
+      "name": "t:sections.header.blocks.grid.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.header.blocks.grid.settings.title.label",
+          "info": "t:sections.header.blocks.grid.settings.title.info"
+        },
+        {
+          "type": "collection_list",
+          "id": "collection_list",
+          "label": "t:sections.header.blocks.grid.settings.collection_list.label",
+          "limit": 5
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.grid.settings.content_1.content"
+        },
+        {
+          "type": "image_picker",
+          "label": "t:global.general_labels.image",
+          "id": "content_image_1"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.heading",
+          "id": "content_title_1"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.subheading",
+          "id": "content_subheading_1"
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "content_link_1"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.grid.settings.content_2.content"
+        },
+        {
+          "type": "image_picker",
+          "label": "t:global.general_labels.image",
+          "id": "content_image_2"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.heading",
+          "id": "content_title_2"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.subheading",
+          "id": "content_subheading_2"
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "content_link_2"
+        },
+        {
+          "type": "header",
+        "content": "t:sections.header.blocks.grid.settings.content_3.content"
+        },
+        {
+          "type": "image_picker",
+          "label": "t:global.general_labels.image",
+          "id": "content_image_3"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.heading",
+          "id": "content_title_3"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.subheading",
+          "id": "content_subheading_3"
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "content_link_3"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.grid.settings.content_4.content"
+        },
+        {
+          "type": "image_picker",
+          "label": "t:global.general_labels.image",
+          "id": "content_image_4"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.heading",
+          "id": "content_title_4"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.subheading",
+          "id": "content_subheading_4"
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "content_link_4"
+        },
+        {
+          "type": "header",
+         "content": "t:sections.header.blocks.grid.settings.content_5.content"
+        },
+        {
+          "type": "image_picker",
+          "label": "t:global.general_labels.image",
+          "id": "content_image_5"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.heading",
+          "id": "content_title_5"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.subheading",
+          "id": "content_subheading_5"
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "content_link_5"
+        },
+        {
+          "type": "header",
+         "content": "t:sections.header.blocks.grid.settings.content_6.content"
+        },
+        {
+          "type": "image_picker",
+          "label": "t:global.general_labels.image",
+          "id": "content_image_6"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.heading",
+          "id": "content_title_6"
+        },
+        {
+          "type": "text",
+          "label": "t:global.general_labels.subheading",
+          "id": "content_subheading_6"
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "content_link_6"
+        }
+      ]
+    },
+    {
+      "type": "badge",
+      "name": "t:sections.header.blocks.badge.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:global.general_labels.text",
+        },
+        {
+          "type": "url",
+          "label": "t:global.general_labels.link",
+          "id": "link"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,881 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify product section named "Floral Product Booking Section".
+    
+    Layout:
+    - Two-column responsive layout:
+      - Left Side → Product image gallery (main image + thumbnail slider).
+      - Right Side → Booking and purchase options.
+    
+    Right Side Content:
+    - Product title (auto from Shopify).
+    - Product price (auto from Shopify).
+    - Editable product description (rich text from Theme Editor).
+    - Product type selector:
+      - Dropdown or buttons with options: Bouquets, Corsages, Centerpieces.
+      - Admin can edit/add options from Theme Editor.
+    - Date picker for booking/delivery/rental:
+      - Prevent past dates and weekends.
+      - Selected date saves automatically to Shopify order details (line item property).
+    - Optional time slot dropdown (Morning, Afternoon, Evening).
+    - “Schedule Consultation” button:
+      - Opens a modal or contact form.
+      - Admin can edit text, description, and link from Theme Editor.
+    - “Add to Cart” and “Rent Now” buttons:
+      - Automatically include selected product type, date, and time slot in cart as line item properties.
+      - Checkout reflects this data under each product.
+    
+    Admin / Theme Editor Settings:
+    - Enable/disable date picker and time slot.
+    - Customize button texts and colors.
+    - Edit product type list.
+    - Upload left side gallery images (if not using Shopify media).
+    - Add modal title + content for consultation.
+    
+    Design:
+    - Modern, elegant, responsive design.
+    - Left side image gallery with zoom or lightbox.
+    - Right side content vertically aligned to middle.
+    - Soft rounded inputs, subtle hover animations.
+    - Calendar pop-up styled to match theme colors.
+    
+    Functionality:
+    - Dynamic price updates if variant or product type changes.
+    - Selected options (type, date, time) saved with order details.
+    - Fully responsive for mobile and desktop.
+    
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-floral-booking-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    padding: 40px 0;
+  }
+
+  .ai-floral-booking-gallery-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ai-floral-booking-main-image-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 8px;
+    position: relative;
+    cursor: zoom-in;
+  }
+
+  .ai-floral-booking-main-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-floral-booking-thumbnails-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+  }
+
+  .ai-floral-booking-thumbnail-{{ ai_gen_id }} {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+
+  .ai-floral-booking-thumbnail-{{ ai_gen_id }}.active {
+    border-color: {{ block.settings.primary_color }};
+  }
+
+  .ai-floral-booking-thumbnail-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-floral-booking-details-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .ai-floral-booking-title-{{ ai_gen_id }} {
+    font-size: 32px;
+    margin: 0;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-floral-booking-price-{{ ai_gen_id }} {
+    font-size: 28px;
+    font-weight: 600;
+    color: {{ block.settings.primary_color }};
+  }
+
+  .ai-floral-booking-description-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    line-height: 1.6;
+  }
+
+  .ai-floral-booking-field-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ai-floral-booking-label-{{ ai_gen_id }} {
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-floral-booking-select-{{ ai_gen_id }},
+  .ai-floral-booking-input-{{ ai_gen_id }} {
+    padding: 12px 16px;
+    border: 1px solid {{ block.settings.border_color }};
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: #ffffff;
+    transition: border-color 0.3s ease;
+  }
+
+  .ai-floral-booking-select-{{ ai_gen_id }}:focus,
+  .ai-floral-booking-input-{{ ai_gen_id }}:focus {
+    outline: none;
+    border-color: {{ block.settings.primary_color }};
+  }
+
+  .ai-floral-booking-type-buttons-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ai-floral-booking-type-btn-{{ ai_gen_id }} {
+    padding: 12px 24px;
+    border: 2px solid {{ block.settings.border_color }};
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: {{ block.settings.text_color }};
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ai-floral-booking-type-btn-{{ ai_gen_id }}:hover {
+    border-color: {{ block.settings.primary_color }};
+  }
+
+  .ai-floral-booking-type-btn-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.primary_color }};
+    color: #ffffff;
+    border-color: {{ block.settings.primary_color }};
+  }
+
+  .ai-floral-booking-buttons-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ai-floral-booking-btn-{{ ai_gen_id }} {
+    flex: 1;
+    min-width: 200px;
+    padding: 16px 32px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ai-floral-booking-btn-primary-{{ ai_gen_id }} {
+    background-color: {{ block.settings.primary_button_bg }};
+    color: {{ block.settings.primary_button_text }};
+  }
+
+  .ai-floral-booking-btn-primary-{{ ai_gen_id }}:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+
+  .ai-floral-booking-btn-secondary-{{ ai_gen_id }} {
+    background-color: {{ block.settings.secondary_button_bg }};
+    color: {{ block.settings.secondary_button_text }};
+  }
+
+  .ai-floral-booking-btn-secondary-{{ ai_gen_id }}:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+
+  .ai-floral-booking-consultation-btn-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 16px 32px;
+    border: 2px solid {{ block.settings.primary_color }};
+    border-radius: 8px;
+    background-color: transparent;
+    color: {{ block.settings.primary_color }};
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ai-floral-booking-consultation-btn-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.primary_color }};
+    color: #ffffff;
+  }
+
+  .ai-floral-booking-modal-{{ ai_gen_id }} {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-floral-booking-modal-{{ ai_gen_id }}.active {
+    display: flex;
+  }
+
+  .ai-floral-booking-modal-content-{{ ai_gen_id }} {
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .ai-floral-booking-modal-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: {{ block.settings.text_color }};
+    line-height: 1;
+  }
+
+  .ai-floral-booking-modal-title-{{ ai_gen_id }} {
+    font-size: 24px;
+    margin: 0 0 16px;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-floral-booking-modal-description-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .ai-floral-booking-lightbox-{{ ai_gen_id }} {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-floral-booking-lightbox-{{ ai_gen_id }}.active {
+    display: flex;
+  }
+
+  .ai-floral-booking-lightbox-content-{{ ai_gen_id }} {
+    max-width: 90%;
+    max-height: 90vh;
+  }
+
+  .ai-floral-booking-lightbox-content-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ai-floral-booking-lightbox-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 20px;
+    right: 40px;
+    background: none;
+    border: none;
+    font-size: 40px;
+    cursor: pointer;
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  .ai-floral-booking-error-{{ ai_gen_id }} {
+    color: #e11d48;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-floral-booking-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .ai-floral-booking-title-{{ ai_gen_id }} {
+      font-size: 24px;
+    }
+
+    .ai-floral-booking-price-{{ ai_gen_id }} {
+      font-size: 22px;
+    }
+
+    .ai-floral-booking-buttons-{{ ai_gen_id }} {
+      flex-direction: column;
+    }
+
+    .ai-floral-booking-btn-{{ ai_gen_id }} {
+      min-width: 100%;
+    }
+  }
+{% endstyle %}
+
+<floral-booking-{{ ai_gen_id }} class="ai-floral-booking-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-floral-booking-gallery-{{ ai_gen_id }}">
+    <div class="ai-floral-booking-main-image-{{ ai_gen_id }}" data-lightbox-trigger>
+      {% if product.featured_image %}
+        <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.featured_image.alt | escape }}" width="800" height="800" loading="lazy">
+      {% else %}
+        <div class="ai-floral-booking-placeholder-{{ ai_gen_id }}">
+          {{ 'product-1' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if product.media.size > 1 %}
+      <div class="ai-floral-booking-thumbnails-{{ ai_gen_id }}">
+        {% for media in product.media limit: 6 %}
+          <div class="ai-floral-booking-thumbnail-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}" data-thumbnail-index="{{ forloop.index0 }}">
+            <img src="{{ media | image_url: width: 100 }}" alt="{{ media.alt | escape }}" width="100" height="100" loading="lazy">
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="ai-floral-booking-details-{{ ai_gen_id }}">
+    <h1 class="ai-floral-booking-title-{{ ai_gen_id }}">{{ product.title }}</h1>
+    
+    <div class="ai-floral-booking-price-{{ ai_gen_id }}">
+      {{ product.price | money }}
+    </div>
+
+    {% if block.settings.description != blank %}
+      <div class="ai-floral-booking-description-{{ ai_gen_id }}">
+        {{ block.settings.description }}
+      </div>
+    {% endif %}
+
+    {% if block.settings.enable_product_type %}
+      <div class="ai-floral-booking-field-{{ ai_gen_id }}">
+        <label class="ai-floral-booking-label-{{ ai_gen_id }}">{{ block.settings.product_type_label }}</label>
+        
+        {% if block.settings.product_type_style == 'dropdown' %}
+          <select class="ai-floral-booking-select-{{ ai_gen_id }}" data-product-type>
+            {% assign types = block.settings.product_types | split: ',' %}
+            {% for type in types %}
+              <option value="{{ type | strip }}">{{ type | strip }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <div class="ai-floral-booking-type-buttons-{{ ai_gen_id }}">
+            {% assign types = block.settings.product_types | split: ',' %}
+            {% for type in types %}
+              <button type="button" class="ai-floral-booking-type-btn-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}" data-type-value="{{ type | strip }}">
+                {{ type | strip }}
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if block.settings.enable_date_picker %}
+      <div class="ai-floral-booking-field-{{ ai_gen_id }}">
+        <label class="ai-floral-booking-label-{{ ai_gen_id }}" for="booking-date-{{ ai_gen_id }}">{{ block.settings.date_label }}</label>
+        <input type="date" id="booking-date-{{ ai_gen_id }}" class="ai-floral-booking-input-{{ ai_gen_id }}" data-booking-date required>
+        <div class="ai-floral-booking-error-{{ ai_gen_id }}" data-date-error></div>
+      </div>
+    {% endif %}
+
+    {% if block.settings.enable_time_slot %}
+      <div class="ai-floral-booking-field-{{ ai_gen_id }}">
+        <label class="ai-floral-booking-label-{{ ai_gen_id }}" for="time-slot-{{ ai_gen_id }}">{{ block.settings.time_slot_label }}</label>
+        <select id="time-slot-{{ ai_gen_id }}" class="ai-floral-booking-select-{{ ai_gen_id }}" data-time-slot>
+          <option value="Morning">Morning</option>
+          <option value="Afternoon">Afternoon</option>
+          <option value="Evening">Evening</option>
+        </select>
+      </div>
+    {% endif %}
+
+    {% if block.settings.enable_consultation %}
+      <button type="button" class="ai-floral-booking-consultation-btn-{{ ai_gen_id }}" data-consultation-trigger>
+        {{ block.settings.consultation_button_text }}
+      </button>
+    {% endif %}
+
+    <div class="ai-floral-booking-buttons-{{ ai_gen_id }}">
+      <button type="button" class="ai-floral-booking-btn-{{ ai_gen_id }} ai-floral-booking-btn-primary-{{ ai_gen_id }}" data-add-to-cart>
+        {{ block.settings.add_to_cart_text }}
+      </button>
+      <button type="button" class="ai-floral-booking-btn-{{ ai_gen_id }} ai-floral-booking-btn-secondary-{{ ai_gen_id }}" data-rent-now>
+        {{ block.settings.rent_now_text }}
+      </button>
+    </div>
+  </div>
+</floral-booking-{{ ai_gen_id }}>
+
+{% if block.settings.enable_consultation %}
+  <div class="ai-floral-booking-modal-{{ ai_gen_id }}" data-consultation-modal>
+    <div class="ai-floral-booking-modal-content-{{ ai_gen_id }}">
+      <button type="button" class="ai-floral-booking-modal-close-{{ ai_gen_id }}" data-modal-close>&times;</button>
+      <h2 class="ai-floral-booking-modal-title-{{ ai_gen_id }}">{{ block.settings.modal_title }}</h2>
+      <div class="ai-floral-booking-modal-description-{{ ai_gen_id }}">
+        {{ block.settings.modal_description }}
+      </div>
+      {% if block.settings.consultation_link != blank %}
+        <a href="{{ block.settings.consultation_link }}" class="ai-floral-booking-btn-{{ ai_gen_id }} ai-floral-booking-btn-primary-{{ ai_gen_id }}">
+          Contact Us
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="ai-floral-booking-lightbox-{{ ai_gen_id }}" data-lightbox>
+  <button type="button" class="ai-floral-booking-lightbox-close-{{ ai_gen_id }}" data-lightbox-close>&times;</button>
+  <div class="ai-floral-booking-lightbox-content-{{ ai_gen_id }}" data-lightbox-content></div>
+</div>
+
+<script>
+  (function() {
+    class FloralBooking{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.productId = {{ product.id | json }};
+        this.variantId = {{ product.selected_or_first_available_variant.id | json }};
+        this.currentImageIndex = 0;
+        this.productMedia = {{ product.media | json }};
+      }
+
+      connectedCallback() {
+        this.setupGallery();
+        this.setupProductType();
+        this.setupDatePicker();
+        this.setupButtons();
+        this.setupModal();
+        this.setupLightbox();
+      }
+
+      setupGallery() {
+        const thumbnails = this.querySelectorAll('[data-thumbnail-index]');
+        const mainImage = this.querySelector('.ai-floral-booking-main-image-{{ ai_gen_id }} img');
+
+        thumbnails.forEach(thumbnail => {
+          thumbnail.addEventListener('click', () => {
+            const index = parseInt(thumbnail.dataset.thumbnailIndex);
+            this.currentImageIndex = index;
+            
+            thumbnails.forEach(t => t.classList.remove('active'));
+            thumbnail.classList.add('active');
+            
+            if (mainImage && this.productMedia[index]) {
+              mainImage.src = this.productMedia[index].src;
+            }
+          });
+        });
+      }
+
+      setupProductType() {
+        const dropdown = this.querySelector('[data-product-type]');
+        const buttons = this.querySelectorAll('[data-type-value]');
+
+        if (buttons.length > 0) {
+          buttons.forEach(button => {
+            button.addEventListener('click', () => {
+              buttons.forEach(b => b.classList.remove('active'));
+              button.classList.add('active');
+            });
+          });
+        }
+      }
+
+      setupDatePicker() {
+        const dateInput = this.querySelector('[data-booking-date]');
+        const errorDiv = this.querySelector('[data-date-error]');
+
+        if (dateInput) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const minDate = new Date(today);
+          minDate.setDate(minDate.getDate() + 1);
+          
+          dateInput.min = minDate.toISOString().split('T')[0];
+
+          dateInput.addEventListener('change', (e) => {
+            const selectedDate = new Date(e.target.value);
+            const dayOfWeek = selectedDate.getDay();
+            
+            if (selectedDate < today) {
+              errorDiv.textContent = 'Please select a future date';
+              e.target.value = '';
+              return;
+            }
+
+            if (dayOfWeek === 0 || dayOfWeek === 6) {
+              errorDiv.textContent = 'Weekends are not available';
+              e.target.value = '';
+            } else {
+              errorDiv.textContent = '';
+            }
+          });
+        }
+      }
+
+      setupButtons() {
+        const addToCartBtn = this.querySelector('[data-add-to-cart]');
+        const rentNowBtn = this.querySelector('[data-rent-now]');
+
+        if (addToCartBtn) {
+          addToCartBtn.addEventListener('click', () => this.addToCart('purchase'));
+        }
+
+        if (rentNowBtn) {
+          rentNowBtn.addEventListener('click', () => this.addToCart('rental'));
+        }
+      }
+
+      addToCart(type) {
+        const dateInput = this.querySelector('[data-booking-date]');
+        const timeSlot = this.querySelector('[data-time-slot]');
+        const productTypeDropdown = this.querySelector('[data-product-type]');
+        const productTypeButton = this.querySelector('[data-type-value].active');
+        const errorDiv = this.querySelector('[data-date-error]');
+
+        if (dateInput && !dateInput.value) {
+          if (errorDiv) errorDiv.textContent = 'Please select a date';
+          return;
+        }
+
+        const properties = {
+          'Booking Type': type === 'rental' ? 'Rental' : 'Purchase'
+        };
+
+        if (productTypeDropdown) {
+          properties['Product Type'] = productTypeDropdown.value;
+        } else if (productTypeButton) {
+          properties['Product Type'] = productTypeButton.dataset.typeValue;
+        }
+
+        if (dateInput && dateInput.value) {
+          properties['Date'] = dateInput.value;
+        }
+
+        if (timeSlot && timeSlot.value) {
+          properties['Time Slot'] = timeSlot.value;
+        }
+
+        const formData = {
+          items: [{
+            id: this.variantId,
+            quantity: 1,
+            properties: properties
+          }]
+        };
+
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+          window.location.href = '/cart';
+        })
+        .catch(error => {
+          console.error('Error:', error);
+        });
+      }
+
+      setupModal() {
+        const trigger = this.querySelector('[data-consultation-trigger]');
+        const modal = document.querySelector('[data-consultation-modal]');
+        const closeBtn = modal ? modal.querySelector('[data-modal-close]') : null;
+
+        if (trigger && modal) {
+          trigger.addEventListener('click', () => {
+            modal.classList.add('active');
+          });
+
+          if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+              modal.classList.remove('active');
+            });
+          }
+
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+              modal.classList.remove('active');
+            }
+          });
+        }
+      }
+
+      setupLightbox() {
+        const lightboxTrigger = this.querySelector('[data-lightbox-trigger]');
+        const lightbox = document.querySelector('[data-lightbox]');
+        const lightboxContent = lightbox ? lightbox.querySelector('[data-lightbox-content]') : null;
+        const closeBtn = lightbox ? lightbox.querySelector('[data-lightbox-close]') : null;
+
+        if (lightboxTrigger && lightbox && lightboxContent) {
+          lightboxTrigger.addEventListener('click', () => {
+            const mainImage = this.querySelector('.ai-floral-booking-main-image-{{ ai_gen_id }} img');
+            if (mainImage) {
+              const img = document.createElement('img');
+              img.src = mainImage.src.replace(/width=\d+/, 'width=1600');
+              img.alt = mainImage.alt;
+              lightboxContent.innerHTML = '';
+              lightboxContent.appendChild(img);
+              lightbox.classList.add('active');
+            }
+          });
+
+          if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+              lightbox.classList.remove('active');
+            });
+          }
+
+          lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+              lightbox.classList.remove('active');
+            }
+          });
+        }
+      }
+    }
+
+    customElements.define('floral-booking-{{ ai_gen_id }}', FloralBooking{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Floral booking",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product description"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Customize your floral arrangement with our booking options. Select your preferred type, date, and time for delivery or rental.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Product type"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_product_type",
+      "label": "Enable product type selector",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "product_type_label",
+      "label": "Label",
+      "default": "Product Type"
+    },
+    {
+      "type": "select",
+      "id": "product_type_style",
+      "label": "Display style",
+      "options": [
+        {
+          "value": "dropdown",
+          "label": "Dropdown"
+        },
+        {
+          "value": "buttons",
+          "label": "Buttons"
+        }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "textarea",
+      "id": "product_types",
+      "label": "Product types",
+      "default": "Bouquets, Corsages, Centerpieces",
+      "info": "Separate options with commas"
+    },
+    {
+      "type": "header",
+      "content": "Date picker"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_date_picker",
+      "label": "Enable date picker",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "date_label",
+      "label": "Label",
+      "default": "Select Date"
+    },
+    {
+      "type": "header",
+      "content": "Time slot"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_time_slot",
+      "label": "Enable time slot",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "time_slot_label",
+      "label": "Label",
+      "default": "Preferred Time"
+    },
+    {
+      "type": "header",
+      "content": "Consultation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_consultation",
+      "label": "Enable consultation button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "consultation_button_text",
+      "label": "Button text",
+      "default": "Schedule Consultation"
+    },
+    {
+      "type": "text",
+      "id": "modal_title",
+      "label": "Modal title",
+      "default": "Schedule a Consultation"
+    },
+    {
+      "type": "richtext",
+      "id": "modal_description",
+      "label": "Modal description",
+      "default": "<p>Our floral experts are here to help you create the perfect arrangement. Contact us to schedule a personalized consultation.</p>"
+    },
+    {
+      "type": "url",
+      "id": "consultation_link",
+      "label": "Contact page link"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Add to cart text",
+      "default": "Add to Cart"
+    },
+    {
+      "type": "text",
+      "id": "rent_now_text",
+      "label": "Rent now text",
+      "default": "Rent Now"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "primary_color",
+      "label": "Primary color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#dddddd"
+    },
+    {
+      "type": "color",
+      "id": "primary_button_bg",
+      "label": "Primary button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "primary_button_text",
+      "label": "Primary button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_bg",
+      "label": "Secondary button background",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_text",
+      "label": "Secondary button text",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Floral booking"
+    }
+  ]
+}
+{% endschema %}

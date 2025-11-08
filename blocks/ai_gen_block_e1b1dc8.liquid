@@ -1,0 +1,856 @@
+{% doc %}
+  @prompt
+    Create a section named “Featured Collections with Video Popup”.
+    Display items in a horizontal slider (5 per row).
+    Each item includes a thumbnail (image or video) + title.
+    On click, open a popup modal that plays the video (YouTube/Vimeo or uploaded file) and shows a “Buy Now” button below it.
+    Add option in Theme Editor to add video links, titles, and product links.
+    Responsive, minimal, smooth transitions.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-video-collection-{{ ai_gen_id }} {
+    padding: 40px 0;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-video-collection__container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.container_width }}px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-video-collection__header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ai-video-collection__title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 10px;
+  }
+
+  .ai-video-collection__subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subtitle_size }}px;
+    color: {{ block.settings.subtitle_color }};
+    margin: 0;
+  }
+
+  .ai-video-collection__slider-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-video-collection__slider-{{ ai_gen_id }} {
+    display: flex;
+    gap: {{ block.settings.item_gap }}px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 10px 0;
+  }
+
+  .ai-video-collection__slider-{{ ai_gen_id }}::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-video-collection__item-{{ ai_gen_id }} {
+    flex: 0 0 calc((100% - ({{ block.settings.item_gap }}px * 4)) / 5);
+    min-width: calc((100% - ({{ block.settings.item_gap }}px * 4)) / 5);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-video-collection__item-{{ ai_gen_id }}:hover {
+    transform: translateY(-5px);
+  }
+
+  .ai-video-collection__thumbnail-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%;
+    background-color: #f4f4f4;
+    border-radius: {{ block.settings.thumbnail_radius }}px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .ai-video-collection__thumbnail-image-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-video-collection__play-icon-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background-color: {{ block.settings.play_button_color }};
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-video-collection__item-{{ ai_gen_id }}:hover .ai-video-collection__play-icon-{{ ai_gen_id }} {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  .ai-video-collection__play-icon-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+    fill: {{ block.settings.play_icon_color }};
+    margin-left: 3px;
+  }
+
+  .ai-video-collection__item-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.item_title_size }}px;
+    color: {{ block.settings.item_title_color }};
+    text-align: center;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .ai-video-collection__nav-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background-color: {{ block.settings.nav_button_color }};
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-video-collection__nav-{{ ai_gen_id }}:hover {
+    opacity: 0.8;
+  }
+
+  .ai-video-collection__nav-{{ ai_gen_id }} svg {
+    width: 20px;
+    height: 20px;
+    fill: {{ block.settings.nav_icon_color }};
+  }
+
+  .ai-video-collection__nav--prev-{{ ai_gen_id }} {
+    left: -20px;
+  }
+
+  .ai-video-collection__nav--next-{{ ai_gen_id }} {
+    right: -20px;
+  }
+
+  .ai-video-collection__modal-{{ ai_gen_id }} {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .ai-video-collection__modal-{{ ai_gen_id }}.active {
+    display: flex;
+  }
+
+  .ai-video-collection__modal-content-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    background-color: {{ block.settings.modal_bg_color }};
+    border-radius: {{ block.settings.modal_radius }}px;
+    padding: 30px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .ai-video-collection__modal-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+    padding: 0;
+  }
+
+  .ai-video-collection__modal-close-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    stroke: {{ block.settings.close_icon_color }};
+  }
+
+  .ai-video-collection__video-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    background-color: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .ai-video-collection__video-wrapper-{{ ai_gen_id }} iframe,
+  .ai-video-collection__video-wrapper-{{ ai_gen_id }} video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-video-collection__modal-title-{{ ai_gen_id }} {
+    font-size: 24px;
+    color: {{ block.settings.modal_text_color }};
+    margin: 0 0 20px;
+    text-align: center;
+  }
+
+  .ai-video-collection__buy-button-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: 15px 30px;
+    background-color: {{ block.settings.button_bg_color }};
+    color: {{ block.settings.button_text_color }};
+    text-align: center;
+    text-decoration: none;
+    border-radius: {{ block.settings.button_radius }}px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-video-collection__buy-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_color }};
+  }
+
+  .ai-video-collection__placeholder-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f4f4f4;
+  }
+
+  .ai-video-collection__placeholder-{{ ai_gen_id }} svg {
+    width: 50%;
+    height: 50%;
+    opacity: 0.3;
+  }
+
+  @media screen and (max-width: 1200px) {
+    .ai-video-collection__item-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - ({{ block.settings.item_gap }}px * 3)) / 4);
+      min-width: calc((100% - ({{ block.settings.item_gap }}px * 3)) / 4);
+    }
+  }
+
+  @media screen and (max-width: 990px) {
+    .ai-video-collection__item-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - ({{ block.settings.item_gap }}px * 2)) / 3);
+      min-width: calc((100% - ({{ block.settings.item_gap }}px * 2)) / 3);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-video-collection__item-{{ ai_gen_id }} {
+      flex: 0 0 calc((100% - {{ block.settings.item_gap }}px) / 2);
+      min-width: calc((100% - {{ block.settings.item_gap }}px) / 2);
+    }
+
+    .ai-video-collection__modal-content-{{ ai_gen_id }} {
+      padding: 20px;
+    }
+
+    .ai-video-collection__play-icon-{{ ai_gen_id }} {
+      width: 40px;
+      height: 40px;
+    }
+
+    .ai-video-collection__play-icon-{{ ai_gen_id }} svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+{% endstyle %}
+
+<video-collection-{{ ai_gen_id }} class="ai-video-collection-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-video-collection__container-{{ ai_gen_id }}">
+    {% if block.settings.section_title != blank or block.settings.section_subtitle != blank %}
+      <div class="ai-video-collection__header-{{ ai_gen_id }}">
+        {% if block.settings.section_title != blank %}
+          <h2 class="ai-video-collection__title-{{ ai_gen_id }}">{{ block.settings.section_title }}</h2>
+        {% endif %}
+        {% if block.settings.section_subtitle != blank %}
+          <p class="ai-video-collection__subtitle-{{ ai_gen_id }}">{{ block.settings.section_subtitle }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ai-video-collection__slider-wrapper-{{ ai_gen_id }}">
+      <button class="ai-video-collection__nav-{{ ai_gen_id }} ai-video-collection__nav--prev-{{ ai_gen_id }}" aria-label="Previous">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <div class="ai-video-collection__slider-{{ ai_gen_id }}">
+        {% for i in (1..5) %}
+          {% liquid
+            assign video_url_key = 'video_url_' | append: i
+            assign title_key = 'video_title_' | append: i
+            assign thumbnail_key = 'video_thumbnail_' | append: i
+            assign product_link_key = 'product_link_' | append: i
+
+            assign video_url = block.settings[video_url_key]
+            assign title = block.settings[title_key]
+            assign thumbnail = block.settings[thumbnail_key]
+            assign product_link = block.settings[product_link_key]
+          %}
+
+          {% if video_url != blank %}
+            <div class="ai-video-collection__item-{{ ai_gen_id }}" data-video-index="{{ i }}">
+              <div class="ai-video-collection__thumbnail-{{ ai_gen_id }}">
+                {% if thumbnail %}
+                  <img
+                    src="{{ thumbnail | image_url: width: 400 }}"
+                    alt="{{ title | escape }}"
+                    class="ai-video-collection__thumbnail-image-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="400"
+                    height="400"
+                  >
+                {% else %}
+                  <div class="ai-video-collection__placeholder-{{ ai_gen_id }}">
+                    {{ 'image' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+                <div class="ai-video-collection__play-icon-{{ ai_gen_id }}">
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
+              </div>
+              {% if title != blank %}
+                <h3 class="ai-video-collection__item-title-{{ ai_gen_id }}">{{ title }}</h3>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <button class="ai-video-collection__nav-{{ ai_gen_id }} ai-video-collection__nav--next-{{ ai_gen_id }}" aria-label="Next">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ai-video-collection__modal-{{ ai_gen_id }}">
+    <div class="ai-video-collection__modal-content-{{ ai_gen_id }}">
+      <button class="ai-video-collection__modal-close-{{ ai_gen_id }}" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18M6 6l12 12" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="ai-video-collection__video-wrapper-{{ ai_gen_id }}">
+      </div>
+      <h3 class="ai-video-collection__modal-title-{{ ai_gen_id }}"></h3>
+      <a href="#" class="ai-video-collection__buy-button-{{ ai_gen_id }}">{{ block.settings.button_text }}</a>
+    </div>
+  </div>
+</video-collection-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class VideoCollection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.videos = [
+          {% for i in (1..5) %}
+            {% liquid
+              assign video_url_key = 'video_url_' | append: i
+              assign title_key = 'video_title_' | append: i
+              assign product_link_key = 'product_link_' | append: i
+
+              assign video_url = block.settings[video_url_key]
+              assign title = block.settings[title_key]
+              assign product_link = block.settings[product_link_key]
+            %}
+            {% if video_url != blank %}
+              {
+                url: "{{ video_url }}",
+                title: "{{ title | escape }}",
+                productLink: "{{ product_link }}"
+              }{% unless forloop.last %},{% endunless %}
+            {% endif %}
+          {% endfor %}
+        ];
+      }
+
+      connectedCallback() {
+        this.slider = this.querySelector('.ai-video-collection__slider-{{ ai_gen_id }}');
+        this.prevBtn = this.querySelector('.ai-video-collection__nav--prev-{{ ai_gen_id }}');
+        this.nextBtn = this.querySelector('.ai-video-collection__nav--next-{{ ai_gen_id }}');
+        this.items = this.querySelectorAll('.ai-video-collection__item-{{ ai_gen_id }}');
+        this.modal = this.querySelector('.ai-video-collection__modal-{{ ai_gen_id }}');
+        this.modalClose = this.querySelector('.ai-video-collection__modal-close-{{ ai_gen_id }}');
+        this.videoWrapper = this.querySelector('.ai-video-collection__video-wrapper-{{ ai_gen_id }}');
+        this.modalTitle = this.querySelector('.ai-video-collection__modal-title-{{ ai_gen_id }}');
+        this.buyButton = this.querySelector('.ai-video-collection__buy-button-{{ ai_gen_id }}');
+
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.prevBtn.addEventListener('click', () => this.scroll(-1));
+        this.nextBtn.addEventListener('click', () => this.scroll(1));
+
+        this.items.forEach((item) => {
+          item.addEventListener('click', () => {
+            const index = parseInt(item.dataset.videoIndex) - 1;
+            this.openModal(index);
+          });
+        });
+
+        this.modalClose.addEventListener('click', () => this.closeModal());
+        this.modal.addEventListener('click', (e) => {
+          if (e.target === this.modal) {
+            this.closeModal();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.modal.classList.contains('active')) {
+            this.closeModal();
+          }
+        });
+      }
+
+      scroll(direction) {
+        const scrollAmount = this.slider.offsetWidth * 0.8;
+        this.slider.scrollBy({
+          left: direction * scrollAmount,
+          behavior: 'smooth'
+        });
+      }
+
+      openModal(index) {
+        const video = this.videos[index];
+        if (!video) return;
+
+        this.modalTitle.textContent = video.title;
+        this.buyButton.href = video.productLink || '#';
+        
+        const videoEmbed = this.getVideoEmbed(video.url);
+        this.videoWrapper.innerHTML = videoEmbed;
+
+        this.modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      closeModal() {
+        this.modal.classList.remove('active');
+        this.videoWrapper.innerHTML = '';
+        document.body.style.overflow = '';
+      }
+
+      getVideoEmbed(url) {
+        if (url.includes('youtube.com') || url.includes('youtu.be')) {
+          const videoId = this.extractYouTubeId(url);
+          return `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        } else if (url.includes('vimeo.com')) {
+          const videoId = this.extractVimeoId(url);
+          return `<iframe src="https://player.vimeo.com/video/${videoId}?autoplay=1" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        } else {
+          return `<video controls autoplay><source src="${url}" type="video/mp4"></video>`;
+        }
+      }
+
+      extractYouTubeId(url) {
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
+      }
+
+      extractVimeoId(url) {
+        const regExp = /vimeo.*\/(\d+)/i;
+        const match = url.match(regExp);
+        return match ? match[1] : null;
+      }
+    }
+
+    customElements.define('video-collection-{{ ai_gen_id }}', VideoCollection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Video popup collection",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Title",
+      "default": "Featured Collections"
+    },
+    {
+      "type": "text",
+      "id": "section_subtitle",
+      "label": "Subtitle",
+      "default": "Explore our curated video collection"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Video 1"
+    },
+    {
+      "type": "text",
+      "id": "video_url_1",
+      "label": "Video URL",
+      "info": "YouTube, Vimeo, or direct video file URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_1",
+      "label": "Title",
+      "default": "Video 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_thumbnail_1",
+      "label": "Thumbnail"
+    },
+    {
+      "type": "url",
+      "id": "product_link_1",
+      "label": "Product link"
+    },
+    {
+      "type": "header",
+      "content": "Video 2"
+    },
+    {
+      "type": "text",
+      "id": "video_url_2",
+      "label": "Video URL",
+      "info": "YouTube, Vimeo, or direct video file URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_2",
+      "label": "Title",
+      "default": "Video 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_thumbnail_2",
+      "label": "Thumbnail"
+    },
+    {
+      "type": "url",
+      "id": "product_link_2",
+      "label": "Product link"
+    },
+    {
+      "type": "header",
+      "content": "Video 3"
+    },
+    {
+      "type": "text",
+      "id": "video_url_3",
+      "label": "Video URL",
+      "info": "YouTube, Vimeo, or direct video file URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_3",
+      "label": "Title",
+      "default": "Video 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_thumbnail_3",
+      "label": "Thumbnail"
+    },
+    {
+      "type": "url",
+      "id": "product_link_3",
+      "label": "Product link"
+    },
+    {
+      "type": "header",
+      "content": "Video 4"
+    },
+    {
+      "type": "text",
+      "id": "video_url_4",
+      "label": "Video URL",
+      "info": "YouTube, Vimeo, or direct video file URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_4",
+      "label": "Title",
+      "default": "Video 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_thumbnail_4",
+      "label": "Thumbnail"
+    },
+    {
+      "type": "url",
+      "id": "product_link_4",
+      "label": "Product link"
+    },
+    {
+      "type": "header",
+      "content": "Video 5"
+    },
+    {
+      "type": "text",
+      "id": "video_url_5",
+      "label": "Video URL",
+      "info": "YouTube, Vimeo, or direct video file URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_5",
+      "label": "Title",
+      "default": "Video 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "video_thumbnail_5",
+      "label": "Thumbnail"
+    },
+    {
+      "type": "url",
+      "id": "product_link_5",
+      "label": "Product link"
+    },
+    {
+      "type": "header",
+      "content": "Slider style"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "min": 1000,
+      "max": 1900,
+      "step": 50,
+      "unit": "px",
+      "label": "Container width",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "min": 10,
+      "max": 40,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between items",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "thumbnail_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Thumbnail border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "item_title_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Item title size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "item_title_color",
+      "label": "Item title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "play_button_color",
+      "label": "Play button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "play_icon_color",
+      "label": "Play icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_color",
+      "label": "Navigation button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "nav_icon_color",
+      "label": "Navigation icon color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Modal style"
+    },
+    {
+      "type": "range",
+      "id": "modal_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Modal border radius",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "modal_bg_color",
+      "label": "Modal background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "modal_text_color",
+      "label": "Modal text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "close_icon_color",
+      "label": "Close icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Buy button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Buy Now"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_color",
+      "label": "Button hover background",
+      "default": "#333333"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video popup collection"
+    }
+  ]
+}
+{% endschema %}
